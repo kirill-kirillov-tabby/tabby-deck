@@ -51,13 +51,13 @@ For each source slide, pick the closest Tabby template by content shape (`refere
 - **Fit, don't rewrite:** distribute the verbatim text into that template's native slots (headline / subtitle / card title+body / columns). Extract implied titles where a slot needs one; keep bodies verbatim.
 - **Visual-first on text+image slides:** if the left column ends up as headline + subtitle + stacked text sections, graft the card panels (`references/templates.md` → "Prefer cards over stacked text sections"). Redistributing verbatim text into card slots is a layout move and is fully allowed here — the words don't change.
 - **Vary families across the deck** — don't map every text slide to cards. Alternate cards / columns / statement / text+image so the reskinned deck has rhythm (see templates.md).
-- **Assets:** if the source slide has a product screenshot or a clear visual concept, use the matching Tabby screen/illustration/photo from the catalog. Otherwise pick a thematically fitting asset, or justify text-only (principle 10).
+- **Assets:** if the source slide has a product screenshot or a clear visual concept, use the matching Tabby screen/illustration/photo from the catalog. Otherwise pick a thematically fitting asset, or justify text-only (principle 11).
 
 Output: the same inventory table with a chosen template family/variant + asset per slide.
 
 **Step 3 — Build**
 
-Follow `build-deck.md` Steps 3–4 for the mechanics (clone template by stable node ID into the deck row, fill via the `Type text#138:22` property, preload Tabby fonts, swap placeholder icons, fill the footer + sequential page numbers at creation time). The build mechanics are identical to Create mode — only the **content is constrained to verbatim**.
+Run `build-deck.md` **Step 3a** first — a file created with "Add all slides" has 145 slides (duplicated title cover); delete the duplicate so the row is 144 before cloning anything. Then follow `build-deck.md` Steps 3–4 for the mechanics (clone template by stable node ID into the deck row, fill via the `Type text#138:22` property, preload Tabby fonts, swap placeholder icons, fill the footer + sequential page numbers at creation time). The build mechanics are identical to Create mode — only the **content is constrained to verbatim**.
 
 Per-slide fitting techniques live in `workflows/fix-slide.md` (dense-text → structured layout; card balance; illustration scaling) and the per-family template docs.
 
@@ -71,8 +71,9 @@ Run `build-deck.md`'s QA checks (Check A/A2/A3/B/C/D). Additionally, **diff the 
 - [ ] Every word on every slide is a verbatim substring of the source deck (no paraphrase/invention)
 - [ ] Source slide order/count preserved (splits only where content couldn't fit, all words kept)
 - [ ] Template families varied across the deck (not all cards)
-- [ ] Tabby chrome applied: footer on every slide, sequential page numbers, no header unless the source had one
+- [ ] Tabby chrome applied: footer on every content slide, sequential page numbers, no header unless the source had one — and the cover's header/footer left exactly as its template ships them (cover /2 carries the logo in the header, not the footer)
 - [ ] All fills variable-bound; deck built in its own named section (SLIDE_ROW), separate from the templates
+- [ ] Templates marked `isSkippedSlide = true`, deck slides `false`, so Present plays only the deck (build-deck.md Step 5)
 - [ ] Templates kept intact while iterating; removed only when the user confirms the deck is done (build-deck.md Steps 5–6)
 - [ ] Every slide passes visual QA (no overflow, clipping, empty slots, placeholder icons)
 </success_criteria>

@@ -49,12 +49,51 @@ f.setProperties(p);
 ```
 Cover templates ship **`Date: 'Yes'`** and render a placeholder date ("17 April 2026"). Unless the source supplies a real date, set `Date: 'No'` — shipping an invented date is a facts violation. On a cover this is legal because `Cover slide` is already `Yes`.
 
-**Templates ship a VISIBLE header ("Section Title / Subsection title") — hide it on every cloned slide.** Principle 2 says never *add* a header, but the clone arrives with one switched on, so it silently appears on every deck slide. Hide it as part of the per-slide chrome step, not a final pass:
+**Templates ship a VISIBLE header ("Section Title / Subsection title") — hide it on every cloned CONTENT slide.** Principle 2 says never *add* a header, but the clone arrives with one switched on, so it silently appears on every deck slide. Hide it as part of the per-slide chrome step, not a final pass:
 ```js
-const h = slide.children.find(c => c.name === 'Components/Header'); if (h) h.visible = false;
+if (!isCover) { const h = slide.children.find(c => c.name === 'Components/Header'); if (h) h.visible = false; }
 ```
 
-**`slide.name` equals `colIdx + 1` in a clean 144-template file** — the cheapest way to confirm you cloned the template you meant to (`row.children[6].name === '7'`). Beware: **`references/templates/cover.md`'s "Template slide" column lists NAMES, not colIdx** (cover /4 = slide name 7 = `row.children[6]`), while every other per-family file lists real colIdx. Verify by structure before filling: cover /4 is the one with a `Phone in hand` rectangle + `Placeholders/Image`.
+**On a COVER, never touch the header or the footer — the cover template already decides which one carries the logo, and they are mutually exclusive.** Each cover variant ships exactly one chrome slot switched on (`Hide: 'No'`, `Cover slide: 'Yes'`, a real `Logo size`/`Logo color`) and the other switched off (`Hide: 'Yes'`, every other axis `'Not applicable'`). Verified on the templates row:
+
+| Cover variant | colIdx | Logo lives in | Logo size / color |
+|---|---|---|---|
+| /1 | 3 | **footer** | Big / Black |
+| /2 | 4 | **header** | Small / Green |
+| /3 | 5 | footer | Small / Green |
+| /4 | 6 | footer | Small / White |
+| /5 | 7 | footer | Small / White |
+| /6 | 8 | footer | Small / Black |
+| /7 | 9 | footer | Small / Black |
+
+So a blanket "hide the header, force the footer into cover mode" chrome helper **breaks /2**: it strips the top-left wordmark and stacks a second logo under the headline, crowding the bottom of the slide. Don't hardcode the table either — the template is the source of truth. Mirror its own chrome verbatim, then override only `Date`:
+
+```js
+const VARIANTS = ['Language','Hide','Cover slide','Logo size','Logo color','Date','Subsection','Text color'];
+function mirrorChrome(slide, template, name) {          // name: 'Components/Header' | 'Components/Footer'
+  const t = template.children.find(c => c.name === name);
+  const n = slide.children.find(c => c.name === name);
+  const p = {};
+  for (const k of VARIANTS) if (t.componentProperties[k] !== undefined) p[k] = t.componentProperties[k].value;
+  n.setProperties(p);
+  n.visible = t.visible;
+}
+mirrorChrome(coverSlide, coverTemplate, 'Components/Header');
+mirrorChrome(coverSlide, coverTemplate, 'Components/Footer');
+// only now: kill the placeholder date on whichever slot is live
+```
+Set the deck title / page number on covers only if the live slot actually renders them — on a cover the footer shows the logo, not the title, and there is no page number.
+
+**Hiding slides = `slide.isSkippedSlide`, and it is per-SLIDE.** `SlideRowNode` is opaque and has no
+skip property, so "hide this whole section" means looping its children. Templates in a fresh duplicate
+arrive already skipped — which means **a clone can carry the flag into your deck**, producing a deck that
+presents nothing while looking perfectly fine on the canvas. Always set it explicitly both ways:
+```js
+for (const s of templatesRow.children) s.isSkippedSlide = true;
+for (const s of deckRow.children)      s.isSkippedSlide = false;
+```
+
+**`slide.name` equals `colIdx + 1` in a clean 144-template file** — the cheapest way to confirm you cloned the template you meant to (`row.children[6].name === '7'`). **This check dies the moment you hide the templates:** a skipped slide drops out of the presentation numbering and `slide.name` becomes `'-'` for every one of them, so the whole templates row reports the same name. After Step 5's skip pass, identify templates by **structure** (child frames, typography sizes, image type) or by a node ID captured up front — never by name. Deck slides keep real numbers (`'1'`…`'15'`), which is a handy way to tell deck from template. Beware: **`references/templates/cover.md`'s "Template slide" column lists NAMES, not colIdx** (cover /4 = slide name 7 = `row.children[6]`), while every other per-family file lists real colIdx. Verify by structure before filling: cover /4 is the one with a `Phone in hand` rectangle + `Placeholders/Image`.
 
 **Auto-layout `.height` goes STALE right after you change sizing modes or text — never position from it in the same script.** After switching `primaryAxisSizingMode`/`counterAxisSizingMode` or re-typing a body, the frame keeps reporting its old height while the children have already reflowed taller. Symptom: `frame.y = 980 - frame.height` returns a bottom of exactly 980, the audit passes, and **the screenshot still shows the content overlapping the footer**. Measure the deepest real children from `absoluteBoundingBox` instead, then pin:
 ```js
@@ -116,7 +155,7 @@ Verify by comparing card shapes across the slide — every card should report th
 - To color a piece of text without a number prefix, keep it `Basic` and **override the inner TEXT node's fill with a bound color variable** instead of using `Set color`. Watch contrast: the lime `Green` on a white slide is low-contrast — prefer size/weight for emphasis, or a darker accent.
 - For emphasis, prefer **inline bold** on the key phrase (`tnode.setRangeFontName(i, i+n, {family, style:'Bold'})` after locating the range in the inner TEXT node) over blowing a phrase up into a giant separate line — a huge floating kicker (e.g. `for free.` at H2) looks gimmicky and top-heavy. Keep the statement one readable block and bold the payoff within it.
 
-**Building a multi-section text block (subhead + body pairs) on a text or text+image slide:** when a template's text side has only a single body paragraph but the content wants 2–3 labelled sections, clone the body typography instance and group each pair in its own auto-layout frame. Spacing matters: **~20px between a subhead and its body, ~40px between sections** (an even gap makes the sections blur together — the user will ask to open it up).
+**Building a multi-section text block (subhead + body pairs) on a text or text+image slide:** when a template's text side has only a single body paragraph but the content wants 2–3 labelled sections, clone the body typography instance and group each pair in its own auto-layout frame. Spacing matters: **~20px between a subhead and its body, ~40px between sections** (an even gap makes the sections blur together — the user will ask to open it up). **Under a display `H1`/`H2` headline use ~48px and make the subtitle `Body Big`, never `Subhead`** — see `references/templates.md` → "Every slide subtitle is `Body Big`".
 ```js
 const proto = textBox.children.find(c => c.type === 'INSTANCE');   // a typography instance to clone
 function typo(size, text){ const t = proto.clone(); t.setProperties({ 'Set size': size, 'Type text#138:22': text }); t.layoutAlign = 'STRETCH'; return t; }

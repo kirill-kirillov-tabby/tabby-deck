@@ -1,6 +1,7 @@
 # table
 
 **Pick when:** Comparing options, pricing tiers, feature sets, or structured data that doesn't fit as cards.
+**Do NOT pick when the columns are peers.** /1 and /2 highlight one column in lime against a grey one — that design asserts a winner. If the columns merely group items by audience/channel/category and neither is favoured, the highlight invents a claim the source didn't make. Use an equal card row with a label per group instead — `references/templates.md` → "Lime green = the hero" → Corollary.
 **Choose variant by:** what kind of comparison it is.
 **Slots:** slide headline, slide subtitle, column headers, row labels, cell values
 

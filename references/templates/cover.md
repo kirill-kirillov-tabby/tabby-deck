@@ -43,3 +43,37 @@ Identify a variant by its **appearance / template slide name**, not colIdx alone
    - **Only use text from the source.** If the source cover has no subtitle, hide the subtitle slot (`subtitleInstance.visible = false`) rather than inventing one.
 
 6. **After choosing:** screenshot and verify headline + subtitle don't overlap the visual. If they do, step down a variant or reduce the headline size.
+
+## Cover chrome — leave the header and footer exactly as the template ships them
+
+**A cover is the one slide where `Components/Header` may legitimately be visible**, so the "hide the header on every slide" rule (build-deck.md Check A5) does **not** apply here.
+
+Each cover variant switches on exactly one chrome slot to carry the tabby wordmark and ships the other as `Hide: 'Yes'` with every remaining axis `'Not applicable'`:
+
+| Variant | Template slide | colIdx | Logo lives in | Size / color |
+|---|---|---|---|---|
+| /1 | 4 | 3 | footer | Big / Black |
+| /2 | 5 | 4 | **header** | Small / Green |
+| /3 | 6 | 5 | footer | Small / Green |
+| /4 | 7 | 6 | footer | Small / White |
+| /5 | 8 | 7 | footer | Small / White |
+| /6 | 9 | 8 | footer | Small / Black |
+| /7 | 10 | 9 | footer | Small / Black |
+
+A generic chrome helper that hides the header and forces `Cover slide: 'Yes'` onto the footer **breaks the header variants**: the top-left wordmark disappears and a second logo lands under the headline, crowding the bottom of the slide against the subtitle. Verified failure on /2.
+
+Do this instead — mirror the template's own props, then override only `Date` (covers ship `Date: 'Yes'` with a placeholder "17 April 2026"):
+
+```js
+const VARIANTS = ['Language','Hide','Cover slide','Logo size','Logo color','Date','Subsection','Text color'];
+for (const name of ['Components/Header', 'Components/Footer']) {
+  const t = coverTemplate.children.find(c => c.name === name);
+  const n = coverSlide.children.find(c => c.name === name);
+  const p = {};
+  for (const k of VARIANTS) if (t.componentProperties[k] !== undefined) p[k] = t.componentProperties[k].value;
+  n.setProperties(p);
+  n.visible = t.visible;
+}
+```
+
+A cover carries no page number and no deck title — only the logo. Don't set them on whichever slot is hidden, and don't switch a hidden slot on to add them.

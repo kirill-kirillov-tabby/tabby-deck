@@ -12,6 +12,75 @@ For variant tables and selection rules, load the per-family file: `references/te
 
 Universal principles that apply to any deck, regardless of content.
 
+### Every slide subtitle is `Body Big`, never `Subhead`
+
+`Subhead` is a **bold** style. Sitting it directly under an `H1`/`H2` display headline gives two heavy weights in a row — the subtitle reads as a second, smaller headline instead of supporting copy, and the pair looks cramped no matter how much space is between them. Under a display headline the subtitle should be **`Body Big`** (regular weight): the weight drop is what creates the contrast, and the line then reads as a subtitle at a glance.
+
+```js
+subtitleInst.setProperties({ 'Set size': 'Body Big' });
+```
+
+**Gap: ~48px under an `H1`/`H2` headline** (`textBox.itemSpacing = 48`), not the 20–24px that works under a smaller heading. Display type carries a lot of visual mass and its line box sits tight to the descenders, so a 20px gap renders as almost touching. Templates ship 40 — nudge to 48 when the headline actually fills two lines.
+
+**Applies at every headline scale — `H3` slides included.** Several templates ship their subtitle slot as `Subhead` (`text+image/photo` /19, `text+image/screen` /6, `screen-in-hand` /12, `text/columns` /11 among them). Override it. Two reasons beyond the weight clash:
+
+- **Deck consistency.** A subtitle that is bold on some slides and regular on others reads as an inconsistency the moment anyone pages through the deck. Standing user preference: one subtitle style across the whole deck.
+- **It collides with the section titles below it.** On slides whose body is a stack of `Subhead` section titles, a `Subhead` subtitle is the *same style as the items it introduces* — the eye can't tell the summary line from the first item. Dropping the subtitle to `Body Big` restores the three-level hierarchy (headline → subtitle → section titles).
+
+A `Body Big` subtitle also wraps less, which often recovers a line of vertical space.
+
+**Gap under an `H3` headline:** leave the template's own `itemSpacing` (32–40). Only `H1`/`H2` need the bump to 48.
+
+**The cover is the one exception.** A cover subtitle is display-scale type composed against a full-bleed photo, not a content-slide subtitle — it stays at the template's `H3`. Dropping it to `Body Big` makes it vanish against a 163px headline.
+
+### Card body rhythm: the heading needs MORE air than the paragraphs
+
+When a card holds a title plus **several** paragraphs, the two gaps that matter are easy to get backwards:
+
+- **title → first paragraph must be larger than paragraph → paragraph.** Get it inverted and the heading
+  looks glued to paragraph 1 while the rest float away from it. Target **~1.5x**: 48 after the title, 32
+  between paragraphs.
+- **the paragraph gap must EXCEED the text's line height.** `Body Big` lines sit ~27px apart, so a 24px gap
+  makes three separate points render as one flowing block — the measured spacing looks fine in the numbers
+  and still reads wrong on screen. Always confirm against a screenshot, not the gap values.
+
+The structural trap on `text/columns` /11–/12 and `cards/text`: the card is
+`Text card > Text box > [ titleGroup, bodyGroup ]`, and **the title and the first paragraph live in the
+same `titleGroup`**. So the gap after the title is `titleGroup.itemSpacing` — *not* the outer
+`box.itemSpacing`, which only controls the seam between paragraph 1 and paragraph 2:
+
+```js
+const box = card.children[0].children[0];   // [ titleGroup, bodyGroup ]
+box.children[0].itemSpacing = 48;           // title  -> paragraph 1
+box.itemSpacing             = 32;           // para 1 -> para 2   (the group seam)
+box.children[1].itemSpacing = 32;           // para 2 -> para 3
+```
+Then re-run hug → measure → pin, since every gap change alters the card height.
+
+**A tight list is the exception.** Contact details, phone numbers, short label lines — keep those at ~20
+so they read as one list, but still open the gap under the title to ~32 so the heading isn't part of the
+list.
+
+**Bullets relax the line-height rule.** Turning the paragraphs into a bulleted list
+(`inst.setProperties({ 'Set type': 'Bulleted' })` — `Bulleted + Body Big + Black` is a valid combination;
+`Bulleted` and `Basic` are Black-only) gives every item its own marker, so the gap no longer has to beat
+the line height to separate them. Drop the item gap to ~24 and keep the title gap ahead of it at ~40.
+
+**After ANY gap or content change, re-hug BEFORE you re-pin.** Cards ship FIXED. If you change spacing and
+go straight to `resize(w, realH)`, `realH` is measured off the *previous* pin — the card keeps its old
+height while the taller content overflows, and the bottom padding silently collapses (seen: `topInset 48`
+/ `botInset 24` on a card that reported a perfectly healthy 534px height). The sequence is always:
+
+```js
+for (const c of cards) c.primaryAxisSizingMode = 'AUTO';   // hug -> discover the true height
+// …then, in a SEPARATE use_figma call so the layout has actually reflowed:
+const realH = Math.max(...cards.map(c => Math.round(c.absoluteBoundingBox.height)));
+for (const c of cards) { c.primaryAxisSizingMode = 'FIXED'; c.resize(c.width, realH); }
+```
+**Verify on the tallest card**, from rendered bounds, that `topInset === botInset === 48`. The shorter
+cards in the row will show a large bottom inset — that is correct for a pinned row, not a defect; only
+the tallest card's insets prove the padding is right.
+
 ### Add hierarchy to flat source material
 
 Source decks often present content as flat sequences — one item after another with no grouping. When you see many similar items in a row, restructure into hierarchy: section divider → grouped overview → individual detail slides.
@@ -28,9 +97,59 @@ In any stats slide, the lime green card is the single most important metric — 
 
 In any comparison slide (us vs. competitor, before vs. after), lime green goes to the favorable side.
 
+**Corollary — grouped is not the same as compared.** A highlight only means something if one side is
+genuinely meant to win. Content that merely *groups* items by audience, channel, market or category
+("For businesses / For customers", "Online / In-store") has no favorable side, so any template whose
+design asserts one is the wrong pick:
+
+- **`table` /1 and /2 highlight one column** (lime vs. grey). Use them for a real comparison — Tabby vs.
+  banks, our plan vs. theirs. Reach for them for a grouped list and you claim businesses matter more than
+  customers, which the source never said.
+- Same trap with a dark "our side" card, or lime on one card in an otherwise neutral row.
+
+For grouped-but-equal content use **one card per item, all identical**, and carry the grouping with a
+label above each group rather than with colour:
+
+```js
+// cards/icon row — labels sit above each pair, spanning it
+const xs = [cards[0].absoluteBoundingBox.x, cards[2].absoluteBoundingBox.x];
+const spanW = (cards[1].absoluteBoundingBox.x + cards[1].absoluteBoundingBox.width) - xs[0];
+```
+`cards/icon` is usually the right family (icon + title + body fills its natural card height).
+**Drop the `Number` chip when the items aren't a sequence** — benefits and feature lists are not steps:
+```js
+const num = card.children.find(c => c.type === 'INSTANCE' && c.name === 'Number');
+if (num) num.remove();
+```
+
 ### Vary template families across the deck
 
-A deck where every content slide is the same family (all cards, all columns) reads as monotonous — even if each slide is individually fine. **Balance is a first-class goal:** as you plan (and especially when redesigning slides one at a time), track which families you've already used and deliberately reach for a different one for the next text-heavy slide. Three sentences can become `cards/icon` on one slide and `text/process` (numbered open columns) on another — same decomposition logic, different visual treatment. Vary headline scale too (a normal H2 on one slide, a giant display headline on another) — it's a cheap, effective way to differentiate. When the user asks you to "do the same" to another slide, they mean apply the same *decomposition*, not the same *template*.
+A deck where every content slide is the same family (all cards, all columns) reads as monotonous — even if each slide is individually fine. **Balance is a first-class goal:** as you plan (and especially when redesigning slides one at a time), track which families you've already used and deliberately reach for a different one for the next text-heavy slide. Three sentences can become `cards/icon` on one slide and `text/process` (numbered open columns) on another — same decomposition logic, different visual treatment. Vary the *layout*, not the headline scale — see "One headline size across all content slides" below. When the user asks you to "do the same" to another slide, they mean apply the same *decomposition*, not the same *template*.
+
+### One headline size across all content slides
+
+**Headline scale is chrome, not a differentiator.** Pick one size for every content slide in the deck —
+`H3` is the templates' default and the right choice — and hold it. Reserve the larger sizes for the slides
+that are structurally different:
+
+| Slide role | Headline |
+|---|---|
+| Cover | `H2` (or the cover template's own size) |
+| Agenda / table of content | `H2` |
+| Section divider, closer | `H1` |
+| **Every content slide** | **`H3`** |
+
+A single content slide at `H2` looks like a mistake rather than emphasis — it reads as the deck losing its
+grid, and it's the kind of thing a reviewer spots immediately when paging through. Templates don't enforce
+this for you: they ship a mix (`text/columns` /11 ships `H2`, most others `H3`), so **check the headline
+size on every clone and normalise it**, the same way you normalise the subtitle to `Body Big`.
+
+Two knock-on rules:
+- When you step a headline `H2 → H3`, put the subtitle gap back to the template default (~40). The 48px
+  gap belongs to display headlines only.
+- At `H3` the slide headline and the card titles below it are the same size. That's fine and consistent
+  across the system — position and the card background carry the hierarchy, not scale. Don't "fix" it by
+  bumping the headline back up.
 
 ### Prefer cards over stacked text sections (visual-first)
 

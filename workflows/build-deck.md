@@ -14,7 +14,7 @@ Read these before building:
 
 <process>
 
-**Steps:** 1 Read the source · 2 Plan (Phase 0 decompose · **Phase 0.5 write the copy in Tabby voice** · Phase 1 visual assets · Phase 2 template selection) · 3 Read the Slides structure · 4 Build (Checks A / A2 / A3 / B / C / D) · 5 Separate the deck into its own section · 6 Keep templates until done, then remove.
+**Steps:** 1 Read the source · 2 Plan (Phase 0 decompose · **Phase 0.5 write the copy in Tabby voice** · Phase 1 visual assets · Phase 2 template selection) · **3a Preflight: delete the duplicated title slide (145 → 144)** · 3 Read the Slides structure · 4 Build (Checks A / A2 / A3 / B / C / D) · 5 Separate the deck into its own section · 6 Keep templates until done, then remove.
 
 **Step 1 — Read the source**
 
@@ -26,7 +26,7 @@ Ask the user for:
 
 Chrome rules:
 - Footer: always — deck title (left) + page number (right)
-- Header: only if explicitly requested
+- Header: only if explicitly requested — except on a cover, where the template may already use it for the logo (leave the cover's chrome exactly as the template ships it)
 - Cover slide: footer with logo, no page number
 
 ---
@@ -170,6 +170,35 @@ Full family index:
 
 **Step 3 — Read the Slides structure**
 
+**Step 3a — Preflight: drop the duplicated title slide (do this before anything else).**
+
+When the user creates a new Slides file from the Tabby template and hits **"Add all slides"**, Figma inserts the title/cover slide **twice** — the row comes in at **145 slides**, with slides 1 and 2 both being the "Tabby Deck Template" cover. That pushes every other template one position right (`+1` colIdx), so the family table above (cover 3–9, TOC 11, …) silently points at the wrong slide.
+
+**Delete one of the two duplicate covers first, so the row is exactly 144, then read the structure.** Never "just add +1" to the colIdx values — fix the file.
+
+```js
+const page = figma.root.children[0];
+await figma.setCurrentPageAsync(page);
+const grid = page.children.find(c => c.type === 'SLIDE_GRID');
+const row = grid.children[0];
+
+let removed = null;
+if (row.children.length === 145) {
+  const a = row.children[0], b = row.children[1];
+  const sig = s => s.children.map(c => c.name).join('|') + '::' +
+    s.findAll(n => n.type === 'TEXT').map(t => t.characters).join('|');
+  if (sig(a) === sig(b)) {           // both are the "Tabby Deck Template" cover
+    removed = b.id;
+    b.remove();                      // keep the first, drop the duplicate
+  }
+}
+return { count: row.children.length, removed }; // count MUST be 144 before you continue
+```
+
+If the count is 145 but the first two slides do **not** match, stop and inspect — don't guess which to delete. If it's already 144, do nothing.
+
+Sanity check after the delete: `row.children[3]` is the lime-green headline-only cover (`cover /1`) and `row.children[11]` is the "Table of content" template. If they aren't, the colIdx map is off and every later step will clone the wrong slide.
+
 ```js
 const page = figma.root.children[0];
 await figma.setCurrentPageAsync(page);
@@ -193,7 +222,7 @@ Load the family files you identified. For each slide:
 3. Fill all text slots on the clone — **use the Phase 0.5 copy table verbatim**; don't write or edit copy here
 4. Run checks below — fix before continuing
 5. Inject the visual asset: look up the asset's **key** in `references/catalog/component-keys.md` (keys are pre-resolved — no lookup round-trip), then `importComponentByKeyAsync(key)` → `createInstance()` → `slide.insertChild(1, inst)` → set x/y after insertion. To replace a template placeholder in-place, `placeholderInstance.swapComponent(importedComponent)` keeps its frame/size. For a direction/market variant of an already-placed asset, no key is needed — reach the sibling via `await inst.getMainComponentAsync()` → `.parent.children`
-6. Fill footer (deck title left, page number right) **and hide `Components/Header`** — clones ship it visible (Check A5). Mind the Footer's variant constraints in `slides-api.md`: with `Cover slide: 'No'`, the `Logo size` / `Logo color` / `Date` axes must all be `'Not applicable'`, and an invalid combo throws and rolls back the entire script
+6. Chrome. **Content slides:** fill the footer (deck title left, page number right) and hide `Components/Header` — clones ship it visible (Check A5). Mind the Footer's variant constraints in `slides-api.md`: with `Cover slide: 'No'`, the `Logo size` / `Logo color` / `Date` axes must all be `'Not applicable'`, and an invalid combo throws and rolls back the entire script. **Cover slides:** do NOT hide the header and do NOT force the footer into cover mode — the cover template already switched exactly one of the two on to carry the logo (cover /2 uses the **header**, every other variant uses the footer). Mirror the template's own header + footer props, then override only `Date`. See `slides-api.md` → "On a COVER, never touch the header or the footer"
 
 Build in batches of 5–8 slides per `use_figma` call.
 
@@ -301,13 +330,15 @@ const needsCards = lower.some(b => b.findAll(n =>
 
 If flagged, graft the `Text cards` frame from template 83 onto the slide — full recipe, typography sizes and the hug/bottom-align steps are in `references/templates.md` → **"Prefer cards over stacked text sections"**. Keep the slide's own screen/illustration.
 
-**Check A5 — Hide the template header (run on every slide)**
+**Check A5 — Hide the template header (run on every CONTENT slide — never on a cover)**
 
 Clones arrive with a **visible** `Components/Header` reading "Section Title / Subsection title". Hide it at creation time alongside the footer fill:
 
 ```js
 const h = slide.children.find(c => c.name === 'Components/Header'); if (h) h.visible = false;
 ```
+
+**Exempt every cover slide.** Cover templates are the one place the header is legitimately on: some variants put the tabby wordmark in the **header** (cover /2, colIdx 4 — Small/Green top-left) and the rest put it in the **footer**, with the unused slot shipped `Hide: 'Yes'`. Hiding the header on a /2 cover deletes the top-left wordmark, and a chrome helper that then forces `Cover slide: 'Yes'` onto the footer re-adds the logo at the bottom — crowding the headline and subtitle. Mirror the cover template's own header + footer configuration instead of setting either from scratch; the recipe (`mirrorChrome`) and the per-variant table are in `references/slides-api.md` → "On a COVER, never touch the header or the footer".
 
 **Check B — Detect and fix overflow (run on every slide)**
 
@@ -408,6 +439,36 @@ const templatesRow = grid.children[0];
 return { deckCount: deckRow.children.length, templateCount: templatesRow.children.length }; // templateCount must be 144
 ```
 
+**Hide the templates from the presentation.** Reviewers opening the file see 144 template slides
+alongside the real deck and can't tell which is which. Mark every template slide as skipped — this is
+exactly what "Hide slide" does in the Figma Slides UI:
+
+```js
+for (const slide of templatesRow.children) slide.isSkippedSlide = true;
+for (const slide of deckRow.children)      slide.isSkippedSlide = false;   // never skip the deck itself
+templatesRow.name = 'Templates — hidden from presentation';                 // label the intent too
+```
+
+`isSkippedSlide` lives on **`SlideNode`, not `SlideRowNode`** — the row is an opaque node with no skip
+property, so you must set it per slide.
+
+**Most templates already ship skipped** (143 of 144 in a fresh duplicate; expect the odd one to have
+drifted), so the loop is cheap and idempotent — run it anyway to normalise the stragglers. **The
+corollary matters more: because the source template is usually skipped, always explicitly un-skip your
+clones.** A deck whose slides inherited the flag presents zero slides and looks fine on the canvas, so
+nothing catches it until someone hits Present.
+
+**Side effect to plan around:** skipping renames every template slide to `'-'` (they leave the presentation
+numbering), so the `slide.name === String(colIdx + 1)` sanity check stops working on the templates row. Either
+run the skip pass **last**, or identify templates by structure / pre-captured node IDs afterwards. Cloning,
+reading and editing a hidden template all keep working normally — verified.
+
+Verify by listing what actually plays — it should be exactly your deck, in order:
+```js
+const playable = [];
+for (const row of grid.children) for (const s of row.children) if (!s.isSkippedSlide) playable.push(s.id);
+```
+
 **Gate:** every deck slide must pass Check D (visual QA screenshot) with its visual asset confirmed.
 
 **Step 6 — Keep the templates until the user says the deck is done, then remove them**
@@ -442,12 +503,18 @@ Deck is complete and ready to deliver when:
 - [ ] No unused card slots, image frames, or text blocks remain
 - [ ] No text+image slide left with stacked plain text sections — converted to card panels (Check A4)
 - [ ] Every full product screen sits in a phone mockup, and no interface fragment has one; a row of screens is consistent (all mocked up, never a mix) and no screen is cover-filled/cropped (`templates.md` → "Full product screens get a phone mockup")
+- [ ] In any multi-paragraph card, the gap under the title is larger than the gap between paragraphs, and the paragraph gap exceeds the line height — `references/templates.md` → "Card body rhythm"
+- [ ] The **tallest** card in every row measures `topInset === botInset === 48` from rendered bounds (re-hug before re-pinning after any spacing change; a shorter card's big bottom inset is expected)
 - [ ] Cards in a row are equal height and their **rendered** bottoms sit on the 980 footer line (verify via `absoluteBoundingBox`, not `.y + .height` — see slides-api.md)
 - [ ] No `Set type: 'Bulleted'` typography left visible on any slide
-- [ ] `Components/Header` hidden on every slide (Check A5); no placeholder date on the cover footer
+- [ ] `Components/Header` hidden on every content slide (Check A5); the cover's header/footer left exactly as its template ships them (one slot carries the logo, the other stays `Hide: 'Yes'`); no placeholder date on either
 - [ ] Card slides aren't half-empty (Check A2) — thin content uses `cards/icon` (icon+title+body), never `cards/text` with dead space or vertically-centered text
 - [ ] No placeholder icons left (Check A3) — every icon card uses a content-appropriate icon from `references/catalog/icons.md`, distinct within the slide
+- [ ] Templates row was 144 before the build began — the duplicated title slide from "Add all slides" was deleted in Step 3a
 - [ ] Deck built in its own named section (SLIDE_ROW); no created slide stranded in the templates row (templateCount === 144)
+- [ ] Every template slide is `isSkippedSlide = true` and every deck slide is `false` — presenting plays exactly the deck, in order (Step 5)
 - [ ] Templates kept intact while iterating; delete the templates row only on the user's explicit "the deck is done" (Step 6)
+- [ ] One headline size across all content slides (`H3`); larger sizes only on cover / agenda / dividers / closer — `references/templates.md` → "One headline size"
+- [ ] No highlight (lime column, dark card) on content that merely groups peers rather than comparing them — `references/templates.md` → "Lime green = the hero" → Corollary
 - [ ] No uppercase text anywhere (unless user requested)
 </success_criteria>
