@@ -2,7 +2,9 @@
 
 **Pick when:** Customer testimonial or a strong statement from a leader or user.
 **Choose variant by:** number of quotes.
-**Slots:** quote text, avatar (from avatar library), name, attribution
+**Slots:** quote text, avatar, name, attribution
+
+**Before filling any avatar, read `references/catalog/avatars.md`** — it holds the avatar file key, every face's component ID, and the rule for matching the face to the attributed person (use `Face=Placeholder` only when nobody is named).
 
 | Variant | Description | colIdx |
 |---------|-------------|--------|

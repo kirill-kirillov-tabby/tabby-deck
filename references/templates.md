@@ -1,6 +1,8 @@
 # Template Catalog
 
-**Slides file:** `SiiQDLIBkdGKf0yXPpbOoV`
+**Cataloged from:** `SiiQDLIBkdGKf0yXPpbOoV` — provenance only, **not a file to open**. The same
+144 templates land in any file made from The Tabby Deck template via "Add all slides"; the `colIdx`
+positions below apply to the user's own file.
 
 All 144 templates live in a single flat `SLIDE_ROW`. Navigate by `colIdx`: `row.children[colIdx]`.
 

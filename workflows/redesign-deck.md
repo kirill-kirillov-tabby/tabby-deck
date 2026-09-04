@@ -28,7 +28,7 @@ You may NOT paraphrase, summarize, reword, re-order words, invent copy, or "tigh
 <intake>
 Ask for:
 - **The source deck** — a URL, PDF, PPTX, or Figma file. This is the content of record.
-- **The Tabby Slides file** — the user duplicates `https://www.figma.com/slides/SiiQDLIBkdGKf0yXPpbOoV` and shares the new URL. The deck is built in a new SLIDE_ROW below the templates (essential principle 6).
+- **The Tabby Slides file** — the user's **own** file, created from the Tabby template: new Figma Slides file → template picker → **The Tabby Deck** → **"Add all slides"**. A fresh file per deck. The deck is built in a new SLIDE_ROW below the templates (essential principle 6).
 - **Deck title** for the footer (infer from the source's first slide/title; ask only if absent).
 
 Read the entire source deck before touching Figma.
@@ -64,6 +64,12 @@ Per-slide fitting techniques live in `workflows/fix-slide.md` (dense-text → st
 **Step 4 — QA**
 
 Run `build-deck.md`'s QA checks (Check A/A2/A3/B/C/D). Additionally, **diff the text**: every word on each Tabby slide must trace back to the source slide verbatim. If you had to change a word to make it fit, that's a bug — fix the layout instead.
+
+**Step 5 — Hand over, and remove the templates only on an explicit "done"**
+
+Keep the templates row intact through every revision round — you need it to clone and to keep colIdx stable, and a redesign almost always comes back for fixes.
+
+When the user explicitly confirms the whole deck is done, run **`build-deck.md` Step 6** to delete the templates row, leaving a clean file with just the finished deck. That step defines what counts as "done" ("looks good" does not) and carries the guarded deletion script — follow it exactly rather than improvising a `remove()`.
 
 </process>
 

@@ -9,6 +9,18 @@ Plus **Fix a slide** for targeted fixes on an existing Tabby slide.
 
 ---
 
+## Setting up? Let Claude do it
+
+Once the folder is on your machine, open Claude Code and paste:
+
+> Read the SETUP.md file in the tabby-deck folder I just downloaded and set me up.
+
+Claude walks you through everything below — moving the folder to the right place, installing the
+Figma plugin, connecting your Figma account, and checking your file access — and asks you only for
+the things it can't do itself. The rest of this README is the same thing by hand.
+
+---
+
 ## Install
 
 You need the contents of this repo to end up in a folder called `tabby-deck` inside
@@ -42,53 +54,29 @@ Or re-download the ZIP and replace the folder. Restart Claude Code afterwards.
 
 ## Before your first deck
 
-The skill is only the instructions — it can't ship Figma access or your credentials. Three
+`SETUP.md` covers all of this and Claude can run it for you — see above. By hand, it's three
 one-time things:
 
-### 1. Figma access
+1. **Your own deck file.** Create a new **Figma Slides** file, pick **The Tabby Deck** in the
+   template picker, and hit **"Add all slides"** — you'll get ~144 template slides to build from.
+   Nothing to request: the template and the Monion illustration + product screen libraries all come
+   with your Tabby Figma org account. Start a fresh file for every new deck.
 
-Ask Kirill for access to these files, or the skill will fail partway through a build:
+2. **The official Figma plugin** — `claude plugin install figma@claude-plugins-official`, then
+   restart Claude Code and run `/mcp` to sign in to Figma. If sign-in fails with "Invalid state
+   parameter", use a personal access token instead — `SETUP.md` Step 2 has the config block.
 
-| File | Why | Key |
-|---|---|---|
-| Tabby Deck — Slides templates | You duplicate this at the start of every deck | `SiiQDLIBkdGKf0yXPpbOoV` |
-| Illustrations library | Monion illustrations import from here | `eUc6thWRD84hjs1W5cXEhe` |
-| Screens library | Product screenshots import from here | `5p9uRBAKrhRT2bICES69d2` |
-
-### 2. Figma desktop app
-
-The skill writes to Figma through the plugin API, which only works in the **desktop app**, not
-the browser. Install it, sign in, keep it open while building.
-
-### 3. Figma token
-
-Generate a personal access token at figma.com → Settings → Security → Personal access tokens,
-then add this to `~/.claude/settings.json`:
-
-```json
-{
-  "mcpServers": {
-    "figma-pat": {
-      "type": "http",
-      "url": "https://mcp.figma.com/mcp",
-      "headers": {
-        "X-Figma-Token": "YOUR_TOKEN_HERE"
-      }
-    }
-  }
-}
-```
-
-Restart Claude Code. Use a token, not the OAuth sign-in — OAuth fails here with an
-"Invalid state parameter" error.
+3. **Figma desktop app** — install it, sign in, keep it open while building. Decks are written
+   through the plugin API, which is proven on the desktop app.
 
 ---
 
 ## Using it
 
 Just ask — *"build me a deck from this doc"*, *"redesign this deck into Tabby"*. The skill asks
-which mode you want, then asks you to duplicate the templates Slides file and paste the URL of
-**your copy**. Every deck is built in a fresh duplicate, so nobody works in the same file.
+which mode you want, then asks for the URL of **your own** Slides file (new Figma Slides file →
+**The Tabby Deck** template → **Add all slides**). Every deck gets a fresh file, so nobody ever
+works in someone else's.
 
 ---
 

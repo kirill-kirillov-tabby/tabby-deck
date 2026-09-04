@@ -22,7 +22,7 @@ Accept a PDF or doc. Read it fully before touching Figma.
 
 Ask the user for:
 - **Deck title** — infer from the first slide or first heading. Ask only if absent.
-- **Figma Slides file URL** — the user must duplicate `https://www.figma.com/slides/SiiQDLIBkdGKf0yXPpbOoV` and share the new URL.
+- **Figma Slides file URL** — the user's **own** file, created from the Tabby template: new Figma Slides file → template picker → **The Tabby Deck** → **"Add all slides"**. A fresh file per deck; never build in a shared or previously used one. (The template is available to everyone in the Tabby Figma org — there is no file to request access to.)
 
 Chrome rules:
 - Footer: always — deck title (left) + page number (right)
@@ -452,7 +452,7 @@ templatesRow.name = 'Templates — hidden from presentation';                 //
 `isSkippedSlide` lives on **`SlideNode`, not `SlideRowNode`** — the row is an opaque node with no skip
 property, so you must set it per slide.
 
-**Most templates already ship skipped** (143 of 144 in a fresh duplicate; expect the odd one to have
+**Most templates already ship skipped** (143 of 144 in a fresh template-picker file; expect the odd one to have
 drifted), so the loop is cheap and idempotent — run it anyway to normalise the stragglers. **The
 corollary matters more: because the source template is usually skipped, always explicitly un-skip your
 clones.** A deck whose slides inherited the flag presents zero slides and looks fine on the canvas, so
@@ -475,16 +475,37 @@ for (const row of grid.children) for (const s of row.children) if (!s.isSkippedS
 
 Do NOT delete the templates while iterating — you need them for cloning and stable colIdx, and the user will keep asking for changes. The file stays as two rows (templates on top, deck section below) through every revision.
 
-**Only when the user explicitly confirms the deck is done**, delete the templates row so the file contains just the finished deck:
+**The trigger is an explicit, unambiguous "done" about the whole deck** — "the deck is done", "we're finished", "ship it", "delete the templates". Nothing else counts:
+
+- ❌ "looks good", "nice", "perfect", "thanks" — routine approval of the *last change*, not the deck
+- ❌ approval of one slide ("slide 4 is great now")
+- ❌ a long silence, or your own judgment that the deck looks finished
+- ❌ the user asking to export, present, or share it — they may still come back for edits
+
+**If you are not certain, ask: "Ready for me to delete the templates and leave just the deck?" and wait.** Deleting early is expensive — the templates are how you clone, and the colIdx table only holds while the row is intact. Never bundle this into another change; run it on its own, as the last action.
 
 ```js
-// Run ONLY on the user's explicit "the deck is done" — never mid-build.
+// Run ONLY on the user's explicit "the deck is done" — never mid-build, never bundled.
 const grid = figma.currentPage.children.find(c => c.type === 'SLIDE_GRID');
-const templatesRow = grid.children.find(r => r.name !== DECK_TITLE && r.children.length >= 144);
-templatesRow.remove();
+const rows = grid.children;
+
+// Identify the deck by name — never by slide count.
+const deckRow = rows.find(r => r.name === DECK_TITLE);
+if (!deckRow) throw new Error('Deck row "' + DECK_TITLE + '" not found — delete nothing, re-check the row names first.');
+if (deckRow.children.length === 0) throw new Error('Deck row is empty — delete nothing.');
+
+const doomed = rows.filter(r => r.id !== deckRow.id);
+const before = { deck: deckRow.children.length, removing: doomed.map(r => ({ name: r.name, slides: r.children.length })) };
+
+doomed.forEach(r => r.remove());
+
+const after = grid.children.map(r => ({ name: r.name, slides: r.children.length }));
+return { before, after }; // after should be exactly one row: the deck, with its count unchanged
 ```
 
-(The master templates live in the source file the user duplicated, so removing this copy's templates on completion is safe — the next deck starts from a fresh duplicate.)
+**Verify the returned `after`** — one row, the deck, with the same slide count as `before.deck`. If the count dropped, deck slides were stranded in the templates row (essential principle 6 / anti-pattern 2) and have just been deleted: tell the user immediately rather than letting them find it.
+
+Deleting is safe because the templates are not the user's to lose — every deck starts from a **new** Slides file created from The Tabby Deck template ("Add all slides"), so the master set is always one template-picker click away. Nothing here touches the org template itself.
 
 </process>
 
