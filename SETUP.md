@@ -136,17 +136,6 @@ one.
    - **A permission error** → they're signed in to Figma with the wrong account. Run `whoami` and
      check the email is their Tabby one.
 
-4. Check the asset libraries are reachable, using `get_libraries` on **their** file key:
-
-   | Library | Key |
-   |---|---|
-   | Illustrations | `eUc6thWRD84hjs1W5cXEhe` |
-   | Screens | `5p9uRBAKrhRT2bICES69d2` |
-
-   Appearing in either list — already added, or available to add — means fine. If neither shows up,
-   that's the one thing setup can't fix: their Figma account is outside the org or has no library
-   access, and Kirill should be asked. Everything else can still be finished.
-
 Tell them the file they just made is a real, usable deck file — and that **each new deck starts
 with a fresh one**, so they never build two decks in the same file.
 
@@ -156,7 +145,7 @@ Ask the user to type `/` in Claude Code and confirm `tabby-deck` appears in the 
 and Step 0 checked out, they need one more restart.
 
 Then report a short status table — skill installed, Figma plugin, Figma sign-in, desktop app, own
-deck file, asset libraries — with anything outstanding named explicitly and who unblocks it. Finish by telling them how
+deck file — with anything outstanding named explicitly and who unblocks it. Finish by telling them how
 to actually use it: just ask, *"build me a deck from this doc"* or *"redesign this deck into
 Tabby"*, and the skill takes it from there.
 
@@ -172,4 +161,4 @@ Tabby"*, and the skill takes it from there.
 | Writes fail partway with a permission error | Read-only Figma token | Regenerate the token with File content **write** and update `settings.json` |
 | Figma opens but the file has almost no slides | Blank Slides file — the template was never applied | New Slides file → template picker → **The Tabby Deck** → **Add all slides** |
 | The file has 145 slides, not 144 | The template inserts the cover twice | Expected. The skill deletes the duplicate when a build starts — don't fix it by hand |
-| Assets import as empty frames | Illustrations/Screens libraries not reachable | Check with `get_libraries`; if neither appears, ask Kirill about org library access |
+| Every asset imports as an empty frame | Illustrations/Screens libraries not reachable | Import one component by key from each library (Illustrations `eUc6thWRD84hjs1W5cXEhe`, Screens `5p9uRBAKrhRT2bICES69d2`) and delete it. Note `get_libraries`/`search_design_system` are Design-file only and reject Slides files. If the imports fail, ask Kirill about org library access |
