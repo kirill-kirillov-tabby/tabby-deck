@@ -45,6 +45,10 @@ What to look for:
 | "Store Listing promotes products across…" | Split: title `Store Listing` / body `promotes products across…` — both substrings from source |
 | A contrast sentence: "X, but Y" / "X without Y" / "X, however Y" | Split at the pivot: bold lead (the setup, `X`) as the card title + the gap (`but Y`) as the body. Reads as a mini narrative — used on the "problem" slide. Body may start lowercase ("but don't know how.") — that's fine after a bold lead. |
 | A definition/description sentence ("MS is a bundled suite of discovery tools that…") | Extract a concise **implied title** (the subject noun phrase, e.g. `A bundled suite of discovery tools`) + verbatim descriptive remainder as body (`that helps merchants…`). See the title-extraction nuance below. |
+| A short step or point (one sentence, no detail after it) | Keep it whole as one bold `H3` card title — don't split it into a bold fragment + a regular continuation |
+| A number inside a sentence — a duration, amount, percentage, count ("Refunds may take 5 to 7 days.") | It's a stat: label `Refunds may take` + value `5 to 7 days` in the lime hero card (`references/templates.md` → "Lime green = the hero") |
+| FAQ / question-and-answer pairs | 6 per slide in open columns, 3 × 2 (`references/templates/text-columns.md` → "FAQ / Q&A slides"), not 3 per slide |
+| A how-to / "do this, then this" sequence | Numbered cards (`Number` chip at the top of each card) |
 | 3 features / benefits / risks in sequence | One card / column per item |
 | 5–6 distinct points in one section | Split across 2 slides (e.g. 3 cards + 3 cards) |
 | "First… Second… Finally…" | Convert ordinals to numbered eyebrow circles (1 / 2 / 3), keep the point text as-is |
@@ -138,7 +142,8 @@ Asset type → template family:
 Other rules:
 - Match the variant to the content volume — don't force content into a template too small or too large
 - Source deck layout is raw content, not a blueprint — restructure freely
-- Use the **dark card variant** to highlight the one key number; same for "our side" in comparisons — never lime green fills on stat cards
+- Highlight the one key number with the template's **lime hero card** (`text/numbers` /3–/7, /10), and "our side" in a comparison with lime too — `references/templates.md` → "Lime green = the hero". Never highlight when the items are just grouped peers.
+- Text-only card rows: bold `H3` cards first, then `cards/icon` / numbered step cards only if the text doesn't fit — `references/templates.md` → "Text-only card rows: bold headlines first"
 
 Full family index:
 
@@ -291,7 +296,7 @@ Never leave an empty text slot visible — it silently breaks spacing.
 
 **Check A2 — Detect half-empty cards (run on cards/text and cards/icon)**
 
-`cards/text` cards are TALL (~652px) and meant for content-rich items. When content is thin, each card is left half-empty with a dead band at the bottom. This is a **template-selection** problem — flag it, don't paper over it:
+`cards/text` cards are TALL (~652px). With `Subhead` titles and short text, each card is left half-empty with a dead band at the bottom — flag it, don't paper over it:
 
 ```js
 const row = slide.children.find(c => c.layoutMode === 'HORIZONTAL' && (c.name === 'Cards' || c.name === 'Text card'));
@@ -306,7 +311,7 @@ if (row) {
 
 This applies to **every fixed-height card family**, not just `cards/text` — `text+image/photo` /17 (304px cards) and `text/columns` /11–/12 (598px cards) fail it just as often. For those two the fix is not a different template but **hug → measure → pin** (`references/templates.md`), since the family is already right.
 
-If a card is under ~65% filled, **do not center the content or stretch cards to compensate — no Tabby template centers card text.** Rebuild the slide with `cards/icon` (icon + number + title + body): its natural ~465px card fills top-to-bottom, the row hugs content (`counterAxisSizingMode = 'AUTO'`) and bottom-aligns to the footer, and the breathing space lands above the cards under the headline. The icon is what gives a thin card enough presence to fill without dead space. See `references/templates/cards-text.md` and `cards-icon.md`.
+If a `cards/text` card is under ~65% filled, **do not center the content — no Tabby template centers card text.** Step the titles up to `H3` and keep short items as one whole sentence (`references/templates.md` → "Text-only card rows: bold headlines first"). With bold titles the cards fill (a verified 4-step row measured 0.72–0.90). If one item is a number ("5 to 7 days"), make it the lime hero stat instead. Only when the text overflows at `H3` do you move to `cards/icon` or numbered step cards.
 
 **Check A3 — Swap placeholder icons (run on cards/icon and text/process)**
 
@@ -339,6 +344,19 @@ const h = slide.children.find(c => c.name === 'Components/Header'); if (h) h.vis
 ```
 
 **Exempt every cover slide.** Cover templates are the one place the header is legitimately on: some variants put the tabby wordmark in the **header** (cover /2, colIdx 4 — Small/Green top-left) and the rest put it in the **footer**, with the unused slot shipped `Hide: 'Yes'`. Hiding the header on a /2 cover deletes the top-left wordmark, and a chrome helper that then forces `Cover slide: 'Yes'` onto the footer re-adds the logo at the bottom — crowding the headline and subtitle. Mirror the cover template's own header + footer configuration instead of setting either from scratch; the recipe (`mirrorChrome`) and the per-variant table are in `references/slides-api.md` → "On a COVER, never touch the header or the footer".
+
+**Check A6 — Empty band under the headline (run on every text-only content slide)**
+
+A text-only slide whose content sits at the bottom with a big empty band below the headline looks unfinished (e.g. 4 open step columns at y=679 under a headline block ending at y=222):
+
+```js
+const top = slide.children.find(c => c.name === 'Text box' && c.y < 200);
+const body = slide.children.filter(c => c.visible && c !== top && !/^Components\/(Header|Footer)/.test(c.name));
+const gap = Math.min(...body.map(c => c.y)) - (top.y + top.height);
+// gap > 300 → flag
+```
+
+If flagged, rebuild the content as bold `H3` cards that fill from under the headline to the footer (`references/templates.md` → "Text-only card rows: bold headlines first"). A slide with a photo, screen or illustration is exempt; the visual carries the space.
 
 **Check B — Detect and fix overflow (run on every slide)**
 
@@ -529,7 +547,10 @@ Deck is complete and ready to deliver when:
 - [ ] Cards in a row are equal height and their **rendered** bottoms sit on the 980 footer line (verify via `absoluteBoundingBox`, not `.y + .height` — see slides-api.md)
 - [ ] No `Set type: 'Bulleted'` typography left visible on any slide
 - [ ] `Components/Header` hidden on every content slide (Check A5); the cover's header/footer left exactly as its template ships them (one slot carries the logo, the other stays `Hide: 'Yes'`); no placeholder date on either
-- [ ] Card slides aren't half-empty (Check A2) — thin content uses `cards/icon` (icon+title+body), never `cards/text` with dead space or vertically-centered text
+- [ ] Text-only card rows use bold `H3` titles first; `cards/icon` / numbered step cards only when the text doesn't fit at `H3` (Check A2). No vertically-centered card text
+- [ ] Step sequences carry a `Number` chip in each card; no short sentence split into a bold fragment + a regular continuation
+- [ ] No text-only slide with a >300px empty band under the headline (Check A6)
+- [ ] Every number hidden in a sentence (duration, amount, %, count) was considered for a lime hero stat card
 - [ ] No placeholder icons left (Check A3) — every icon card uses a content-appropriate icon from `references/catalog/icons.md`, distinct within the slide
 - [ ] Templates row was 144 before the build began — the duplicated title slide from "Add all slides" was deleted in Step 3a
 - [ ] Deck built in its own named section (SLIDE_ROW); no created slide stranded in the templates row (templateCount === 144)

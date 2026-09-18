@@ -20,6 +20,13 @@ Then **hug → measure → pin to the tallest**, or the row ends up ragged and o
 
 **Item count can exceed the template default** — duplicate cards or text blocks as needed (auto-layout). Fill left-to-right, top-to-bottom.
 
+**FAQ / Q&A slides → 6 open blocks per slide, 3 columns × 2 rows.** Don't spread three questions per slide across a run of slides. Pattern (approved by the user, "Guide to Tabby" FAQ slide):
+- Question = `Subhead`, answer = `Body Small`. The contrast between them comes from **size**, not spacing.
+- **Question → answer gap = 32px**, the same as the 32px gutter between columns. In an open grid with a 32px gutter, any other title gap looks off (20–24 glues the question to the answer; 40 opens it wider than the gutter).
+- Each row is its own `Text box` (HORIZONTAL, gap 32, three 576px columns, top-aligned). **64px between the two rows.**
+- Bottom-align: `row2.y = 980 − row2.height`, `row1.y = row2.y − 64 − row1.height`.
+- The answers stay verbatim; long questions can wrap to 3–4 lines.
+
 **Open layout (no card backgrounds):**
 
 | Variant | Description | colIdx |

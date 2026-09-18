@@ -1,6 +1,6 @@
 # text/process
 
-**Pick when:** A numbered sequence of steps, pure text. 3–6 steps.
+**Pick when:** A numbered sequence of steps, pure text, 3–6 steps — **and the step text is too long for numbered cards.** For a how-to with short steps, numbered `cards/text` cards with `H3` titles come first (`references/templates.md` → "Text-only card rows: bold headlines first"). Open step columns with short text sit at the bottom of the slide under a big empty band. Flag that with build-deck Check A6.
 **Choose variant by:** step count.
 **Slots:** headline, subtitle, per step: step title + body
 

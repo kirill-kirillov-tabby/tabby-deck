@@ -35,6 +35,19 @@ A `Body Big` subtitle also wraps less, which often recovers a line of vertical s
 
 **The cover is the one exception.** A cover subtitle is display-scale type composed against a full-bleed photo, not a content-slide subtitle — it stays at the template's `H3`. Dropping it to `Body Big` makes it vanish against a 163px headline.
 
+### Title → body gap: one rule
+
+The gap between an item's title and its body depends on **what sits next to the item**. Contrast between title and body comes from type size (`Subhead` over `Body Small`), not from extra spacing.
+
+| Situation | Title → body gap |
+|---|---|
+| **Open columns / grid** (no card backgrounds, 32px gutter) | **32**, equal to the gutter. Anything else looks off against it. Rows of columns: 64 apart. See `templates/text-columns.md` → "FAQ / Q&A slides". |
+| **Inside a card, one body paragraph** | The template's own value (16–24 under `Subhead`, 24–32 under `H3`). |
+| **Inside a card, several paragraphs or bullets** | Larger than the paragraph gap. See "Card body rhythm" below. |
+| **Single text column** (subhead + body sections next to an image) | ~24, with ~40 between sections. |
+
+Don't invent a value outside this table. Check the result on a screenshot: the question must read as attached to its own answer, and the columns must still read as separate.
+
 ### Card body rhythm: the heading needs MORE air than the paragraphs
 
 When a card holds a title plus **several** paragraphs, the two gaps that matter are easy to get backwards:
@@ -93,9 +106,34 @@ The overview groups items by a meaningful dimension (pricing model, funnel stage
 
 Always place section dividers at the start of a section — they announce what's coming, not what just ended. The title should be the reveal, not a label. Use the subtitle slot for a one-liner that frames the section's angle, not just a category name.
 
+### Text-only card rows: bold headlines first
+
+When a slide's items go into cards with no image, pick the treatment by how much text each item carries — top of the ladder first:
+
+1. **Bold-headline cards — `cards/text` with `H3` titles.** The default. Use it whenever the items fit at `H3` (fit test: every card's content ends ≥ 32px above the card bottom). No icons. If a body overflows, first step the bodies to `Body Small` (see "Card body size" below).
+2. **Still too much text** → `cards/icon` (icon + title + body), or numbered step cards (`Number` chip + `Subhead` title + body) when the items are steps.
+3. Beyond that, split the items across two slides.
+
+### Card body size: `Body Big` by default, `Body Small` to fit
+
+Card bodies start at `Body Big`. **When the text doesn't fit in the card, step the bodies down to `Body Small`** before you change the layout, the family, or the words. This applies to every card family (text cards, stat cards, cards next to a photo or screen).
+- Keep the titles at their size. The bold title leads, and the smaller body reads as supporting detail.
+- Step every parallel body on the slide together, so one card doesn't look different from the rest.
+- Use `Body Small` to make text fit, not as a default. If `Body Big` fits, keep `Body Big`.
+
+Verified example: three grey cards (`Subhead` title + `Body Small` body) stacked next to a lime hero stat. With `Body Big` bodies, the text would have filled the column and competed with the stat.
+
+**Read the content for sequence.** If the items are steps the reader follows in order (a how-to, a flow, "first… then…"), put the `Number` chip (1, 2, 3 in a circle) at the top of each card — on whichever rung of the ladder you're on. If they're parallel (benefits, features, facts), drop the chip.
+
+**Don't split a short sentence across two styles.** "In the Business App, press the 'orders' tab." is one `H3` title — not a bold `In the Business App,` over a regular `press the 'orders' tab.`, which reads as a broken sentence. Split into title + body only when the item has real detail after its point (`Find the correct order` / `using the customer's phone number, order number or email address.`). Within one row, mixing single-title cards and title + body cards is fine.
+
+**Don't leave the space under the headline empty.** A row of open text columns pinned to the footer with a ~450px empty band above it is the failure this ladder replaces — cards fill the space from headline to footer (build-deck Check A6).
+
 ### Lime green = the hero
 
-In any stats slide, the lime green card is the single most important metric — the one number you want the audience to leave with. Pick it deliberately based on what the slide is trying to prove, not just which number is largest.
+In any stats slide, the lime green card is the single most important metric — the one number you want the audience to leave with. Pick it deliberately based on what the slide is trying to prove, not just which number is largest. Lime is the **correct** fill for the hero stat card — `text/numbers` /3–/7 and /10 ship it that way.
+
+**Find the stat hiding in a sentence.** A number doesn't have to look like a metric to be one. Durations, amounts, percentages and counts inside a sentence ("Refunds may take 5 to 7 days.") are stats. When a slide of text cards has one such item, don't give it a title-only grey card — it's usually half-empty and the most memorable fact on the slide. Make it the lime hero: the lead-in as the label (`Refunds may take`, `Subhead`), the number as the value (`5 to 7 days`, `H2`), and the other items as grey cards beside it — `text/numbers` /4 (colIdx 43) or /6 (colIdx 45). The grey cards take title + body text instead of label + value; widen the grey column (e.g. 1184 grey / 576 lime) when their text is long.
 
 In any comparison slide (us vs. competitor, before vs. after), lime green goes to the favorable side.
 
@@ -187,7 +225,7 @@ cards.y = 980 - realH;
 (A vertical stack like `text+image/photo`'s doesn't need the pin — hug + bottom-align is enough.) See `slides-api.md` for why `.height` lies and why `layoutAlign: 'STRETCH'` alone doesn't work.
 
 Rules learned the hard way:
-- **Step the titles to `Subhead` and the bodies to `Body Big`.** /18 ships `H3` titles, which wrap to two lines in the 880px column, inflate each card to ~290px, and collide with the subtitle. It also pairs a huge title with `Body Small` bodies that read as fine print. Subhead + Body Big is the balanced pair (cards land ~230–280px).
+- **Step the titles to `Subhead` and the bodies to `Body Big`.** /18 ships `H3` titles, which wrap to two lines in the 880px column, inflate each card to ~290px, and collide with the subtitle. Subhead + Body Big is the balanced pair (cards land ~230–280px). If the bodies are too long for the cards, `Body Small` is fine ("Card body size" above).
 - **Always hug (`primaryAxisSizingMode = 'AUTO'`) after filling.** The cards ship FIXED height; real copy collapses the bottom padding. Verify `topInset === botInset === 48`.
 - **Check the gap to the headline block.** After bottom-aligning, `cards.y - (topBox.y + topBox.height)` should be ≥ ~48. If it's tight, shorten the **subtitle** to one fewer line rather than shrinking the cards — a 3-line subtitle is what squeezes the stack.
 - Cards on two adjacent slides will differ in height if their bodies differ in line count. That's fine — don't force parity by cutting meaning.

@@ -133,17 +133,18 @@ If the wrong template family was used (e.g. `text/simple` instead of `text+image
 
 **Fix: Empty vertical space on a card slide (cards/text, cards/icon)**
 
-Symptom: cards are half-empty (a large dead band at the bottom of each card) or the whole card row floats awkwardly. **Root cause is almost always template selection, not layout.** `cards/text` uses TALL (~652px) cards built for content-rich items (eyebrow + title + multi-line body + footnote). Thin content (title + short body, or title only) can't fill them, so you get dead space.
+Symptom: cards are half-empty (a large dead band at the bottom of each card), a row of open text columns sits at the bottom under a big empty band, or the whole card row floats awkwardly. `cards/text` cards are TALL (~652px); thin content at `Subhead` size can't fill them.
 
-**Do NOT "fix" this by vertically centering the card content.** No Tabby card template centers text — forcing `primaryAxisAlignItems = 'CENTER'` produces an off-brand look. Do not stretch cards to a tall fixed height to compensate either.
+**Do NOT "fix" this by vertically centering the card content.** No Tabby card template centers text — forcing `primaryAxisAlignItems = 'CENTER'` produces an off-brand look.
 
-**The correct fix — switch to `cards/icon` with icon + number + title + body:**
-1. Restore the template row if needed and clone `cards/icon` /N (N = card count) by stable node ID — see build-deck.md.
-2. Keep all three slots (icon, title, body). The card hugs to its natural ~465px height and content nearly fills it top-to-bottom (number at top, icon+title+body below).
-3. Let the row hug content (`counterAxisSizingMode = 'AUTO'`) and bottom-align to the footer. The breathing space then sits **above** the cards (under the headline) — the template's intended rhythm.
-4. Re-fill the text from the source (every word a substring of the source — never invent body copy to fill space).
+**The fix — make the titles bold headlines (`H3`)**, per `references/templates.md` → "Text-only card rows: bold headlines first":
+1. Step every card title to `H3`. A short item becomes one `H3` sentence with no body; an item with real detail keeps a short `H3` title + `Body Big` body. Don't split a short sentence into a bold fragment + a regular continuation.
+2. Steps / a sequence → a `Number` chip at the top of each card. Parallel items → no chip.
+3. Hide the unused eyebrow and footnote slots.
+4. Re-fill the text from the source (never invent body copy to fill space).
+5. **Fit test:** every card's content ends ≥ 32px above the card bottom. If it doesn't at `H3`, step the bodies to `Body Small`. If it still doesn't fit, there's too much text — switch to `cards/icon` (icon + title + body) or numbered step cards with `Subhead` titles.
 
-An icon is what gives a thin card enough presence to fill a card without dead space. If the source genuinely has title-only items, `cards/icon` with the body slot removed is still correct — its cards are simply shorter, and the row bottom-aligns; that is fine. The empty space belongs above the row, never inside the cards.
+**One item is a number?** ("Refunds may take 5 to 7 days.") It's a stat, not a thin card — make it the lime hero card (`references/templates.md` → "Lime green = the hero").
 
 ---
 
