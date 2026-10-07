@@ -4,6 +4,8 @@
 **Choose variant by:** stat count, whether one stat is the hero, and value length — longer numbers (e.g. "109,000") need wider cards, so prefer layouts with fewer, larger cards over cramming many stats into a narrow grid.
 **Slots:** slide headline, slide subtitle (optional), per card: label + value
 
+**Label + value that read as one sentence keep the sentence's order** — a number-first sentence ("1 in 5" + "of campaign offers…") puts the value first. See "Follow the sentence's reading order" in `templates.md`.
+
 **Also pick it when a text slide hides one stat.** "Good to know" slides often have one fact that is a number ("Refunds may take 5 to 7 days."). Use /4 or /6: the stat goes in the lime card (label `Subhead`, value `H2`), and the other facts go in the grey cards as title (`Subhead`) + body (`Body Small` if the text is long, so the stat stays dominant). Widen the grey column (verified: 1184 grey / 576 lime) so their text fits.
 
 **Four facts next to the stat → a 2×2 grey grid**, not four stacked cards (four stacked cards in 690px leave ~150px each, which can't hold a title and body). Recipe, on the grey column frame: `layoutMode = 'HORIZONTAL'`, `layoutWrap = 'WRAP'`, `itemSpacing = counterAxisSpacing = 32`, cards `FIXED` 576 wide. **Size each row to its content**: top row = its tallest card's text + 96 (48 padding × 2), and bottom row = 690 − 32 − top. Cards within a row stay equal in height; the two rows don't need to match. Verified: top 240, bottom 418.

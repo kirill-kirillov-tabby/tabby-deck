@@ -127,6 +127,8 @@ inst.y = TARGET_Y;
 
 Note: Only vector components (Monion illustrations) render cross-file. Photo/raster components import without error but display as empty — switch to a Monion illustration if the photo variant is invisible.
 
+Screen from another Figma file (user gives a link)? It can't be copied as layers — export it as PNG and upload it into the deck. Recipe: `references/slides-api.md` → "Screens from another Figma file".
+
 If the wrong template family was used (e.g. `text/simple` instead of `text+image/illustration`), visual injection alone may not fix the composition. In that case, restore the template row (re-duplicate the source file), clone the correct template, and rebuild the slide.
 
 ---
