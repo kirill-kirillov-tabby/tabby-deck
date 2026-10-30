@@ -21,16 +21,16 @@ Then position the frame at the right edge: `img.x = 1920 - 64 - newW`. Widen the
 
 | Variant | Description | colIdx |
 |---------|-------------|--------|
-| /1 | Giant headline + multi-line subtitle | 66 |
-| /2 | Medium headline + dense body paragraph | 67 |
-| /3 | Headline + subtitle + 2 text sections | 68 |
-| /4 | Headline + 2 dense text sections | 69 |
-| /5 | Headline + subtitle + 3 numbered sections | 70 |
-| /6 | Headline + subtitle + 4 numbered sections | 71 |
+| /1 | Giant headline + multi-line subtitle | 70 |
+| /2 | Medium headline + dense body paragraph | 71 |
+| /3 | Headline + subtitle + 2 text sections | 72 |
+| /4 | Headline + 2 dense text sections | 73 |
+| /5 | Headline + subtitle + 3 numbered sections | 74 |
+| /6 | Headline + subtitle + 4 numbered sections | 75 |
 
 **Lime green background:**
 
 | Variant | Description | colIdx |
 |---------|-------------|--------|
-| /7 | Large headline + multi-line subtitle | 72 |
-| /8 | Medium headline + dense body paragraph | 73 |
+| /7 | Large headline + multi-line subtitle | 76 |
+| /8 | Medium headline + dense body paragraph | 77 |

@@ -7,9 +7,9 @@
 
 | Variant | Description | colIdx |
 |---------|-------------|--------|
-| /1 | 2-column comparison, compact rows, 1 column highlighted lime green | 113 |
-| /2 | 2-column comparison, large card-style headers (lime green + gray), 2 rows at display size | 114 |
-| /3 | 3-column data grid — rows show label + green value per column (e.g. demographic breakdowns) | 115 |
-| /4 | 4-column tier/pricing table with progressive header shading (lightest to darkest) | 116 |
-| /5 | 3-column attribute table — each column: name + subhead header, rows: label + description | 117 |
-| /6 | Feature matrix — 3 colored columns (blue/pink/yellow), checkmarks showing which features each column has | 118 |
+| /1 | 2-column comparison, compact rows, 1 column highlighted lime green | 117 |
+| /2 | 2-column comparison, large card-style headers (lime green + gray), 2 rows at display size | 118 |
+| /3 | 3-column data grid — rows show label + green value per column (e.g. demographic breakdowns) | 119 |
+| /4 | 4-column tier/pricing table with progressive header shading (lightest to darkest) | 120 |
+| /5 | 3-column attribute table — each column: name + subhead header, rows: label + description | 121 |
+| /6 | Feature matrix — 3 colored columns (blue/pink/yellow), checkmarks showing which features each column has | 122 |

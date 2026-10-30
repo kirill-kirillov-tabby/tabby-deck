@@ -33,7 +33,7 @@ Some slides need elements from two templates — e.g. stat cards left + table ri
 
 **`figma.getSlideGrid()` throws after you `remove()` a slide** (`The node with id "…" does not exist`), even in a later `use_figma` call. List slides by walking the tree instead: `figma.currentPage.children.find(c => c.type === 'SLIDE_GRID').children` → each row's `.children`. `slide.name` can also show a stale number right after a move; trust tree order, not names.
 
-**Template offset — `clone()` shifts colIdx while the clone sits in the templates row:** `slide.clone()` inserts the copy adjacent to its original. **Fix:** build the deck in a *separate* row — `const deckRow = figma.createSlideRow()` (appends below the templates) — and move each clone out immediately with `deckRow.appendChild(clone)`. Moving it out restores the templates row to its original 144-slide order, so `row.children[colIdx]` and template node IDs stay valid for the entire build. Keep the templates intact through the whole build (never remove them mid-build); delete the templates row only when the user confirms the deck is done (SKILL.md principle 6 / build-deck.md Step 6). If a clone is left sitting in the templates row, every later colIdx goes stale. If you must re-find a template mid-build, match by structure, and tell deck slides from templates by footer title (deck title vs. "Presentation Title").
+**Template offset — `clone()` shifts colIdx while the clone sits in the templates row:** `slide.clone()` inserts the copy adjacent to its original. **Fix:** build the deck in a *separate* row — `const deckRow = figma.createSlideRow()` (appends below the templates) — and move each clone out immediately with `deckRow.appendChild(clone)`. Moving it out restores the templates row to its original 148-slide order, so `row.children[colIdx]` and template node IDs stay valid for the entire build. Keep the templates intact through the whole build (never remove them mid-build); delete the templates row only when the user confirms the deck is done (SKILL.md principle 6 / build-deck.md Step 6). If a clone is left sitting in the templates row, every later colIdx goes stale. If you must re-find a template mid-build, match by structure, and tell deck slides from templates by footer title (deck title vs. "Presentation Title").
 
 **`Components/Footer` is a CONSTRAINED variant set — invalid combos throw and roll back the whole script.** The axes are `Language`, `Hide`, `Cover slide`, `Logo size`, `Logo color`, `Date`, plus TEXT props `Presentation title#162:0` / `Page number#162:1` / `Set the date#162:4`. The trap: **when `Cover slide` is `No`, then `Logo size`, `Logo color` and `Date` must all be `Not applicable`** — setting `{ 'Cover slide': 'No', 'Date': 'No' }` throws `Unable to find a variant with those property values`. Only cover slides (`Cover slide: 'Yes'`) accept real values on those three axes. Safest helper: set the TEXT props always, and only touch variant axes when you actually need to change one:
 ```js
@@ -95,7 +95,7 @@ for (const s of templatesRow.children) s.isSkippedSlide = true;
 for (const s of deckRow.children)      s.isSkippedSlide = false;
 ```
 
-**`slide.name` equals `colIdx + 1` in a clean 144-template file** — the cheapest way to confirm you cloned the template you meant to (`row.children[6].name === '7'`). **This check dies the moment you hide the templates:** a skipped slide drops out of the presentation numbering and `slide.name` becomes `'-'` for every one of them, so the whole templates row reports the same name. After Step 5's skip pass, identify templates by **structure** (child frames, typography sizes, image type) or by a node ID captured up front — never by name. Deck slides keep real numbers (`'1'`…`'15'`), which is a handy way to tell deck from template. Beware: **`references/templates/cover.md`'s "Template slide" column lists NAMES, not colIdx** (cover /4 = slide name 7 = `row.children[6]`), while every other per-family file lists real colIdx. Verify by structure before filling: cover /4 is the one with a `Phone in hand` rectangle + `Placeholders/Image`.
+**`slide.name` equals `colIdx + 1` in a clean 148-template file** — the cheapest way to confirm you cloned the template you meant to (`row.children[6].name === '7'`). **This check dies the moment you hide the templates:** a skipped slide drops out of the presentation numbering and `slide.name` becomes `'-'` for every one of them, so the whole templates row reports the same name. After Step 5's skip pass, identify templates by **structure** (child frames, typography sizes, image type) or by a node ID captured up front — never by name. Deck slides keep real numbers (`'1'`…`'15'`), which is a handy way to tell deck from template. Beware: **`references/templates/cover.md`'s "Template slide" column lists NAMES, not colIdx** (cover /4 = slide name 7 = `row.children[6]`), while every other per-family file lists real colIdx. Verify by structure before filling: cover /4 is the one with a `Phone in hand` rectangle + `Placeholders/Image`.
 
 **Auto-layout `.height` goes STALE right after you change sizing modes or text — never position from it in the same script.** After switching `primaryAxisSizingMode`/`counterAxisSizingMode` or re-typing a body, the frame keeps reporting its old height while the children have already reflowed taller. Symptom: `frame.y = 980 - frame.height` returns a bottom of exactly 980, the audit passes, and **the screenshot still shows the content overlapping the footer**. Measure the deepest real children from `absoluteBoundingBox` instead, then pin:
 ```js
@@ -118,7 +118,7 @@ So: **hug to discover the natural height, then pin every sibling to the tallest.
 ```js
 inst.setProperties({ 'Set type': 'Basic' });
 ```
-Sweep for leftovers before delivering: `slide.findAll(n => n.componentProperties?.['Set type']?.value === 'Bulleted')`.
+Sweep for leftovers before delivering: `slide.findAll(n => n.componentProperties?.['Set type']?.value === 'Bulleted')`. Every hit must be a real list carrying your own text.
 
 **Component keys, not node IDs:** catalog assets live in separate library files; node IDs are file-local and unresolvable from the deck file. Place them via `importComponentByKeyAsync(key)` using the pre-resolved keys in `references/catalog/component-keys.md`.
 
@@ -143,18 +143,20 @@ The result is a flat picture: pixel-identical, but its text isn't editable in th
 
 **A `use_figma` script that throws rolls back EVERYTHING it did** — the clone, fills, and swaps all vanish, and the file is left untouched. So a partial build never half-lands (re-run from scratch safely), but you get zero partial progress: fix the error and rerun the whole script. Verify text actually applied by returning `findAllWithCriteria({types:['TEXT']}).map(t=>t.characters)`.
 
-**Some template cards use a bulleted-list body with MULTIPLE body instances / a nested list frame** (e.g. cards/icon /2's middle card). `findAll` for typography instances then returns `[title, bullet1, bullet2, bullet3]`, not `[title, body]` — filling only `[0]` and `[1]` leaves the other template bullets visible, and your text inherits the bullet styling. Fix: after filling, delete the leftover nested `Text box` / `Bulleted list/...` frame, and give the card a plain body by cloning a plain-body sibling card's body instance (`bodyInst.clone()` → `innerBox.appendChild(clone)` → `setProperties`). Normalize all cards on a slide to the same body style.
-
-**Get the nesting level right, or the body floats to the bottom of the card.** The structure is `Text card > Text box with icon > [ Icon, Text box > [ title, body ] ]`. On the bulleted card, the emptied list container is a **FRAME named `Text box` nested inside the inner `Text box`** — it survives `findAll(/Bullet/i)` (it isn't named "Bullet") and keeps occupying ~132px of auto-layout height. And the replacement body must be appended to the **inner** `Text box`, not to `Text box with icon`; append it one level too high and it renders below the emptied frame, i.e. stranded at the card's bottom edge. Correct repair:
+**`Bulleted` holds the whole list in one text field.** Each line break is one bullet, so a list is a single typography instance, not one instance per point. Available at `H2`, `H3`, `Subhead`, `Body Big`, `Body Small` and `Caption`, Black only (`H1` throws). Three things differ from every other text slot:
+- **`Type text#138:22` does nothing on a `Bulleted` instance, and it fails silently.** The variant's text node isn't bound to that property, and that's deliberate: binding it breaks the bullet formatting in Figma, so don't try to add it. Write to the inner TEXT node with `\n` between points, with fonts preloaded.
+- **Set the type before the text.** Switching `Set type` swaps the text. A body switched from `Basic` to `Bulleted` comes up reading "Section text", and switching back to `Basic` restores whatever the property last held. Write the text after the last type change, then read it back.
+- **Check that long bullets wrap.** The component now wraps at every size, but files made before that fix can ship text that hugs its width (seen: 1104px wide in a 309px card, running off the slide). Setting wrap after writing covers both.
 ```js
-const box   = card.findOne(n => n.name === 'Text box with icon');
-const inner = box.children.find(k => k.type === 'FRAME' && k.name === 'Text box');
-const stray = inner.children.find(k => k.type === 'FRAME');   // the emptied list container
-if (stray) stray.remove();
-inner.appendChild(bodyClone);                                  // NOT box.appendChild
-bodyClone.layoutAlign = 'STRETCH';
+inst.setProperties({ 'Set type': 'Bulleted', 'Set size': 'Body Small' });
+const t = inst.findOne(n => n.type === 'TEXT');
+t.characters = ['First point', 'Second point', 'Third point'].join('\n');
+t.textAutoResize = 'HEIGHT';
+t.layoutSizingHorizontal = 'FILL';
 ```
-Verify by comparing card shapes across the slide — every card should report the same child signature (`INSTANCE:56, FRAME:n`).
+The gap between bullets is built into the style (6px at `Caption`, 8px at `Body Small`, 16px at `Body Big` and `Subhead`). Don't add line breaks or empty paragraphs to change it. To remove a list, set `Set type: 'Basic'` and then the `Type text` property, which works again on `Basic`.
+
+Templates with a bulleted body (`text/columns` /9–/12, `text and image` /15–/16, `cards/icon`) now ship with one such instance per list. **Normalize cards on a slide to the same body style:** in `cards/icon` only some cards ship bulleted, so `findAll` returns `[title, body]` for all of them, but the bulleted one ignores a property write and keeps its placeholder text. Check the screenshot.
 
 **Redesign a slide in place by replacing it:** clone the chosen template, then `row.insertChild(row.children.indexOf(oldSlide), clone)` to drop the clone into the old slide's slot, then `oldSlide.remove()`. Re-fill the footer title + page number on the clone (templates ship with "Presentation Title" / page "1").
 

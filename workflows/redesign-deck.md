@@ -57,7 +57,7 @@ Output: the same inventory table with a chosen template family/variant + asset p
 
 **Step 3 — Build**
 
-Run `build-deck.md` **Step 3a** first — a file created with "Add all slides" has 145 slides (duplicated title cover); delete the duplicate so the row is 144 before cloning anything. Then follow `build-deck.md` Steps 3–4 for the mechanics (clone template by stable node ID into the deck row, fill via the `Type text#138:22` property, preload Tabby fonts, swap placeholder icons, fill the footer + sequential page numbers at creation time). The build mechanics are identical to Create mode — only the **content is constrained to verbatim**.
+Run `build-deck.md` **Step 3a** first — a file created with "Add all slides" has 149 slides (duplicated title cover); delete the duplicate so the row is 148 before cloning anything. Then follow `build-deck.md` Steps 3–4 for the mechanics (clone template by stable node ID into the deck row, fill via the `Type text#138:22` property, preload Tabby fonts, swap placeholder icons, fill the footer + sequential page numbers at creation time). The build mechanics are identical to Create mode — only the **content is constrained to verbatim**.
 
 Per-slide fitting techniques live in `workflows/fix-slide.md` (dense-text → structured layout; card balance; illustration scaling) and the per-family template docs.
 

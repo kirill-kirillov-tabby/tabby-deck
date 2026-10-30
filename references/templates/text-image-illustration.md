@@ -10,5 +10,5 @@
 
 | Variant | Description | colIdx |
 |---------|-------------|--------|
-| /15 | White bg, giant headline + subtitle + 3 sections with bullet lists | 80 |
-| /16 | White bg, display headline + subtitle + 2 sections with bullet lists | 81 |
+| /15 | White bg, giant headline + subtitle + 3 sections with bullet lists | 84 |
+| /16 | White bg, display headline + subtitle + 2 sections with bullet lists | 85 |

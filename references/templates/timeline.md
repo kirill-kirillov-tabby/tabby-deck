@@ -5,5 +5,5 @@
 
 | Variant | Description | colIdx |
 |---------|-------------|--------|
-| /1 | Day-level axis — short timeframe (weeks), 4 phase rows with color-coded segments | 139 |
-| /2 | Month-level axis — full year view, 4 phase rows with color-coded segments | 140 |
+| /1 | Day-level axis — short timeframe (weeks), 4 phase rows with color-coded segments | 143 |
+| /2 | Month-level axis — full year view, 4 phase rows with color-coded segments | 144 |

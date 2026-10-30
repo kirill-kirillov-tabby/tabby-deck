@@ -5,5 +5,5 @@
 
 | Variant | Description | colIdx |
 |---------|-------------|--------|
-| /1 | "Thanks!" + wordmark, lime green bg — clean and minimal | 142 |
-| /2 | Giant wordmark + Monion sitting on it, lime green bg — playful/expressive | 143 |
+| /1 | "Thanks!" + wordmark, lime green bg — clean and minimal | 146 |
+| /2 | Giant wordmark + Monion sitting on it, lime green bg — playful/expressive | 147 |

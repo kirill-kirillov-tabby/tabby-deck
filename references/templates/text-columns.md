@@ -6,7 +6,7 @@
 
 **Default to card variants.** Switch to open layout only if body text is too heavy to fit within cards. **/12 (3 column cards, colIdx 34) is the go-to when a text-only slide of 3 short items needs to become visual** without echoing a `cards/icon` slide elsewhere in the deck.
 
-**Card variants need normalising — they ship for far more content than most slides have.** Each column card is `Text cards > Text card > Text box > [ titleGroup, bodyGroup ]`, where titleGroup is `Subhead` + a 16px `Body Small` label and bodyGroup is **3** `Body Small` paragraphs, all `Set type: 'Bulleted'`. For a title + one sentence:
+**Card variants need normalising — they ship for far more content than most slides have.** Each column card is `Text cards > Text card > Text box > [ titleGroup, bodyGroup ]`, where titleGroup is `Subhead` + a 16px `Body Small` label and bodyGroup holds one `Set type: 'Bulleted'` `Body Small` instance with the list in a single text field. To keep the list, write it as in `references/slides-api.md` → "`Bulleted` holds the whole list in one text field". The code below is for a plain sentence instead. For a title + one sentence:
 ```js
 const [titleGroup, bodyGroup] = card.children[0].children;
 const tg = titleGroup.findAll(n => n.name === 'Components/Typography styles');

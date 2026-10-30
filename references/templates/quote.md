@@ -8,7 +8,7 @@
 
 | Variant | Description | colIdx |
 |---------|-------------|--------|
-| /1 | Single centered giant quote — most impactful, no headline | 108 |
-| /2 | Section headline + 1 testimonial below | 109 |
-| /3 | Section headline + 2 testimonials side by side | 110 |
-| /4 | Section headline + 3 testimonials side by side | 111 |
+| /1 | Single centered giant quote — most impactful, no headline | 112 |
+| /2 | Section headline + 1 testimonial below | 113 |
+| /3 | Section headline + 2 testimonials side by side | 114 |
+| /4 | Section headline + 3 testimonials side by side | 115 |

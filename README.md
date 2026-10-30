@@ -58,7 +58,7 @@ Or re-download the ZIP and replace the folder. Restart Claude Code afterwards.
 one-time things:
 
 1. **Your own deck file.** Create a new **Figma Slides** file, pick **The Tabby Deck** in the
-   template picker, and hit **"Add all slides"** — you'll get ~144 template slides to build from.
+   template picker, and hit **"Add all slides"** — you'll get ~148 template slides to build from.
    Nothing to request: the template and the Monion illustration + product screen libraries all come
    with your Tabby Figma org account. Start a fresh file for every new deck.
 

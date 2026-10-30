@@ -1,10 +1,10 @@
 # Template Catalog
 
-**Cataloged from:** `SiiQDLIBkdGKf0yXPpbOoV` — provenance only, **not a file to open**. The same
-144 templates land in any file made from The Tabby Deck template via "Add all slides"; the `colIdx`
+**Positions checked against:** the published template source `pCdX6VCyARM0JaR0n7UGTF` (2026-10-30) —
+provenance only, **not a file to open**. The same 148 templates land in any file made from The Tabby Deck template via "Add all slides"; the `colIdx`
 positions below apply to the user's own file.
 
-All 144 templates live in a single flat `SLIDE_ROW`. Navigate by `colIdx`: `row.children[colIdx]`.
+All 148 templates live in a single flat `SLIDE_ROW`. Navigate by `colIdx`: `row.children[colIdx]`.
 
 For variant tables and selection rules, load the per-family file: `references/templates/[family].md`.
 
@@ -79,7 +79,9 @@ list.
 **Bullets relax the line-height rule.** Turning the paragraphs into a bulleted list
 (`inst.setProperties({ 'Set type': 'Bulleted' })` — `Bulleted + Body Big + Black` is a valid combination;
 `Bulleted` and `Basic` are Black-only) gives every item its own marker, so the gap no longer has to beat
-the line height to separate them. Drop the item gap to ~24 and keep the title gap ahead of it at ~40.
+the line height to separate them. All items go into one text field, one per line, and the style sets the
+gap between them, so keep the title gap at ~40 ahead of it. `Type text` doesn't work on this variant; the
+write recipe is in `references/slides-api.md` → "`Bulleted` holds the whole list in one text field".
 
 **After ANY gap or content change, re-hug BEFORE you re-pin.** Cards ship FIXED. If you change spacing and
 go straight to `resize(w, realH)`, `realH` is measured off the *previous* pin — the card keeps its old
@@ -111,6 +113,7 @@ Always place section dividers at the start of a section — they announce what's
 When a slide's items go into cards with no image, pick the treatment by how much text each item carries — top of the ladder first:
 
 1. **Bold-headline cards — `cards/text` with `H3` titles.** The default. Use it whenever the items fit at `H3` (fit test: every card's content ends ≥ 32px above the card bottom). No icons. If a body overflows, first step the bodies to `Body Small` (see "Card body size" below).
+   **Exception, an ordered process:** when the items happen in a fixed order, start with `cards/steps`, the same cards with arrows between them.
 2. **Still too much text** → `cards/icon` (icon + title + body), or numbered step cards (`Number` chip + `Subhead` title + body) when the items are steps.
 3. Beyond that, split the items across two slides.
 
@@ -199,12 +202,12 @@ Two knock-on rules:
 
 ### Prefer cards over stacked text sections (visual-first)
 
-**A text+image slide whose left column is headline + subtitle + 2 stacked text sections reads as a wall of text**, even with an image on the right. The standing preference is **visual first**: convert those bottom sections into card panels. The card family lives in `text+image/photo` (/17 at colIdx 82, /18 at colIdx 83) — but the pattern is a **graft**: clone just the `Text cards` frame and drop it onto the slide you already have, keeping that slide's own screen or illustration on the right.
+**A text+image slide whose left column is headline + subtitle + 2 stacked text sections reads as a wall of text**, even with an image on the right. The standing preference is **visual first**: convert those bottom sections into card panels. The card family lives in `text+image/photo` (/17 at colIdx 86, /18 at colIdx 87) — but the pattern is a **graft**: clone just the `Text cards` frame and drop it onto the slide you already have, keeping that slide's own screen or illustration on the right.
 
 Applies to `text+image/screen` /3–/6 and `text+image/illustration` /15–/16 — their bottom "sections" are plain text boxes by default.
 
 ```js
-const proto = row.children[83].children.find(c => c.name === 'Text cards');  // /18 — bolder cards
+const proto = row.children[87].children.find(c => c.name === 'Text cards');  // /18 — bolder cards
 const cards = proto.clone();
 slide.appendChild(cards);                 // append BEFORE x/y
 cards.x = 64;
@@ -245,7 +248,7 @@ Rules learned the hard way:
 | A **full product screen** — a whole app view from `catalog/screens.md` (checkout, card wallet, payment link, account) | **Always put it in a phone mockup.** A full screen floating flat and cropped reads as a broken screenshot. | `text+cards` 86–95 (`Put App Screen Here` + `Phone_dark`), `text+image/screen` 66–73, `text+image/screen-in-hand` 74–79, `product-explainer` 97–106, `cover` /4–/5 |
 | A **piece of interface** — one component, card, chip row, notification, table or partial UI frame | **No phone.** Let the fragment sit flat in the image tile, sized to the tile. A bezel around a single component looks like a mistake. | `text+cards` flat tiles, `text+image/illustration` 80–81, `stats+visual` 50–53 |
 
-`text+cards` (colIdx 86–95) ships **both** treatments in one template — that's the tell. In each of these templates one card carries the full mockup (`Put App Screen Here` + `Phone_dark`) while the others hold flat UI fragment frames (e.g. `Cash Account-EN`, `Pay Over Time-EN`). Pick per card:
+`text+cards` (colIdx 90–99) ships **both** treatments in one template — that's the tell. In each of these templates one card carries the full mockup (`Put App Screen Here` + `Phone_dark`) while the others hold flat UI fragment frames (e.g. `Cash Account-EN`, `Pay Over Time-EN`). Pick per card:
 
 - Row of full product screens (e.g. online / in-store / payment links) → **give every card the mockup**, cloned from the template's own mockup card. Don't leave a row where one screen has a phone and the others are bare — the row must be consistent.
 - Row of UI fragments → leave the flat tiles alone and drop the mockup card's phone.
@@ -287,14 +290,15 @@ The source deck's layout is not a blueprint — it's raw content. A single dense
 | stats+visual | 50–53 | templates/stats-visual.md |
 | cards/text | 55–59 | templates/cards-text.md |
 | cards/icon | 60–64 | templates/cards-icon.md |
-| text+image/screen | 66–73 | templates/text-image-screen.md |
-| text+image/screen-in-hand | 74–79 | templates/text-image-screen-in-hand.md |
-| text+image/illustration | 80–81 | templates/text-image-illustration.md |
-| text+image/photo | 82–84 | templates/text-image-photo.md |
-| text+cards | 86–95 | templates/text-cards.md |
-| product-explainer | 97–106 | templates/product-explainer.md |
-| quote | 108–111 | templates/quote.md |
-| table | 113–118 | templates/table.md |
-| logos | 120–121 | templates/logos.md |
-| timeline | 139–140 | templates/timeline.md |
-| end-slide | 142–143 | templates/end-slide.md |
+| cards/steps | 65–68 | templates/cards-steps.md |
+| text+image/screen | 70–77 | templates/text-image-screen.md |
+| text+image/screen-in-hand | 78–83 | templates/text-image-screen-in-hand.md |
+| text+image/illustration | 84–85 | templates/text-image-illustration.md |
+| text+image/photo | 86–88 | templates/text-image-photo.md |
+| text+cards | 90–99 | templates/text-cards.md |
+| product-explainer | 101–110 | templates/product-explainer.md |
+| quote | 112–115 | templates/quote.md |
+| table | 117–122 | templates/table.md |
+| logos | 124–125 | templates/logos.md |
+| timeline | 143–144 | templates/timeline.md |
+| end-slide | 146–147 | templates/end-slide.md |

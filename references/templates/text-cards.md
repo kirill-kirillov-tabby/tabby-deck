@@ -16,11 +16,11 @@ Verify by measuring: `botInset` should equal `paddingBottom`, not ~3px. (This is
 
 **Full product screen → phone mockup. Interface fragment → flat tile.** See `templates.md` →
 **"Full product screens get a phone mockup; interface fragments don't"** for the rule. Every variant
-86–95 ships **one** card with the mockup (`Put App Screen Here` + `Phone_dark`) and the rest with flat
+90–99 ships **one** card with the mockup (`Put App Screen Here` + `Phone_dark`) and the rest with flat
 UI fragment frames (`Cash Account-EN`, `Pay Over Time-EN`). So a row of full screens needs the mockup
 **grafted onto the other cards** — a row where one screen has a phone and the others are bare is wrong.
 
-Verified geometry (colIdx 91, `Image` tile 576×450):
+Verified geometry (colIdx 95, `Image` tile 576×450):
 
 | Node | x | y | w | h |
 |---|---|---|---|---|
@@ -31,7 +31,7 @@ The holder is taller than the tile on purpose — the tile clips it, so the phon
 bottom. 313 is a uniform 0.756× of the 414×896 source screens, so the screen fits the holder exactly.
 
 ```js
-const tplImg    = row.children[91].children.find(c => c.name === 'Cards').children[1]
+const tplImg    = row.children[95].children.find(c => c.name === 'Cards').children[1]
                     .children.find(c => c.name === 'Image');
 const tplHolder = tplImg.children.find(c => c.name === 'Put App Screen Here');
 const tplPhone  = tplImg.children.find(c => c.name === 'Phone_dark');
@@ -78,23 +78,23 @@ Concrete: Monion S (natural 640×448) in a 576×498 tile → 576×403, centered,
 
 | Variant | Description | colIdx |
 |---------|-------------|--------|
-| /1 | Screen fills top, title + body paragraph below | 86 |
-| /2 | Screen fills top, caption text inside card at bottom | 87 |
-| /3 | Screen fills top, shorter captions below | 88 |
-| /4 | Full-bleed card, bold title + body inside bottom footer | 89 |
+| /1 | Screen fills top, title + body paragraph below | 90 |
+| /2 | Screen fills top, caption text inside card at bottom | 91 |
+| /3 | Screen fills top, shorter captions below | 92 |
+| /4 | Full-bleed card, bold title + body inside bottom footer | 93 |
 
 **3-card variants:**
 
 | Variant | Description | colIdx |
 |---------|-------------|--------|
-| /5 | Subhead + body below each card | 90 |
-| /6 | Shorter subhead + body below | 91 |
-| /7 | Large display title + body below | 92 |
-| /8 | Large display title + body, cards slightly taller | 93 |
+| /5 | Subhead + body below each card | 94 |
+| /6 | Shorter subhead + body below | 95 |
+| /7 | Large display title + body below | 96 |
+| /8 | Large display title + body, cards slightly taller | 97 |
 
 **4-card variants:**
 
 | Variant | Description | colIdx |
 |---------|-------------|--------|
-| /9 | Numbered steps 1–4, subhead + body below, can mix screens and illustrations | 94 |
-| /10 | Numbered steps 1–4, shorter body | 95 |
+| /9 | Numbered steps 1–4, subhead + body below, can mix screens and illustrations | 98 |
+| /10 | Numbered steps 1–4, shorter body | 99 |

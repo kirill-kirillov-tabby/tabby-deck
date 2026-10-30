@@ -13,7 +13,7 @@
 | /5 | 6 cards | 59 |
 
 **This is the default family for text-only card rows — with bold `H3` titles.** The cards are TALL (~652px) and content is top-anchored. Short content fills them by going big, not by switching family: set each title to `H3` (the display size, same as the slide headline), and the card reads as a bold statement. Follow the ladder in `references/templates.md` → "Text-only card rows: bold headlines first":
-- **Steps / a sequence** → keep the `Number` chip (1, 2, 3 in circles) at the top of each card.
+- **Steps / a sequence** → use `cards/steps`, which adds arrows between the cards. Keep the `Number` chip here only when the arrows don't suit the slide.
 - **A short item** (one sentence) → the whole sentence is the `H3` title; delete the body slot. Don't split it into a bold fragment + a regular continuation.
 - **An item with real detail** → short `H3` title + `Body Big` body.
 - Hide or delete the eyebrow and footnote slots unless the content genuinely has them.

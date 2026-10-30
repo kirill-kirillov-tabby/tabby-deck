@@ -14,7 +14,7 @@ Read these before building:
 
 <process>
 
-**Steps:** 1 Read the source · 2 Plan (Phase 0 decompose · **Phase 0.5 write the copy in Tabby voice** · Phase 1 visual assets · Phase 2 template selection) · **3a Preflight: delete the duplicated title slide (145 → 144)** · 3 Read the Slides structure · 4 Build (Checks A / A2 / A3 / B / C / D) · 5 Separate the deck into its own section · 6 Keep templates until done, then remove.
+**Steps:** 1 Read the source · 2 Plan (Phase 0 decompose · **Phase 0.5 write the copy in Tabby voice** · Phase 1 visual assets · Phase 2 template selection) · **3a Preflight: delete the duplicated title slide (149 → 148)** · 3 Read the Slides structure · 4 Build (Checks A / A2 / A3 / B / C / D) · 5 Separate the deck into its own section · 6 Keep templates until done, then remove.
 
 **Step 1 — Read the source**
 
@@ -143,6 +143,7 @@ Other rules:
 - Match the variant to the content volume — don't force content into a template too small or too large
 - Source deck layout is raw content, not a blueprint — restructure freely
 - Highlight the one key number with the template's **lime hero card** (`text/numbers` /3–/7, /10), and "our side" in a comparison with lime too — `references/templates.md` → "Lime green = the hero". Never highlight when the items are just grouped peers.
+- An ordered process: `cards/steps` first (`templates/cards-steps.md`)
 - Text-only card rows: bold `H3` cards first, then `cards/icon` / numbered step cards only if the text doesn't fit — `references/templates.md` → "Text-only card rows: bold headlines first"
 
 Full family index:
@@ -152,7 +153,7 @@ Full family index:
 | cover | 3–9 | templates/cover.md | First slide |
 | table-of-content | 11 | templates/table-of-content.md | Source has explicit TOC |
 | section-divider | 13–14 | templates/section-divider.md | Clear section break |
-| end-slide | 142–143 | templates/end-slide.md | Last slide |
+| end-slide | 146–147 | templates/end-slide.md | Last slide |
 | text/simple | 16–21 | templates/text-simple.md | Headline + body, no visuals |
 | text/columns | 23–34 | templates/text-columns.md | 2–4 parallel items, no images |
 | text/process | 35–38 | templates/text-process.md | Numbered steps, pure text |
@@ -160,16 +161,17 @@ Full family index:
 | stats+visual | 50–53 | templates/stats-visual.md | Stats + visual asset |
 | cards/text | 55–59 | templates/cards-text.md | 2–6 items (eyebrow+title+body) |
 | cards/icon | 60–64 | templates/cards-icon.md | 2–6 items with icons |
-| text+image/screen | 66–73 | templates/text-image-screen.md | Text + floating phone mockup |
-| text+image/screen-in-hand | 74–79 | templates/text-image-screen-in-hand.md | Text + phone-in-hand photo |
-| text+image/illustration | 80–81 | templates/text-image-illustration.md | Text + illustration |
-| text+image/photo | 82–84 | templates/text-image-photo.md | Text + lifestyle photo |
-| text+cards | 86–95 | templates/text-cards.md | 2–4 items each with image |
-| product-explainer | 97–106 | templates/product-explainer.md | Step-by-step product walkthrough |
-| quote | 108–111 | templates/quote.md | Customer testimonial |
-| table | 113–118 | templates/table.md | Comparison grid or pricing |
-| logos | 120–121 | templates/logos.md | Partner logo grid |
-| timeline | 139–140 | templates/timeline.md | Roadmap or multi-phase plan |
+| cards/steps | 65–68 | templates/cards-steps.md | 2–5 ordered steps, arrows between cards |
+| text+image/screen | 70–77 | templates/text-image-screen.md | Text + floating phone mockup |
+| text+image/screen-in-hand | 78–83 | templates/text-image-screen-in-hand.md | Text + phone-in-hand photo |
+| text+image/illustration | 84–85 | templates/text-image-illustration.md | Text + illustration |
+| text+image/photo | 86–88 | templates/text-image-photo.md | Text + lifestyle photo |
+| text+cards | 90–99 | templates/text-cards.md | 2–4 items each with image |
+| product-explainer | 101–110 | templates/product-explainer.md | Step-by-step product walkthrough |
+| quote | 112–115 | templates/quote.md | Customer testimonial |
+| table | 117–122 | templates/table.md | Comparison grid or pricing |
+| logos | 124–125 | templates/logos.md | Partner logo grid |
+| timeline | 143–144 | templates/timeline.md | Roadmap or multi-phase plan |
 
 ---
 
@@ -177,9 +179,9 @@ Full family index:
 
 **Step 3a — Preflight: drop the duplicated title slide (do this before anything else).**
 
-When the user creates a new Slides file from the Tabby template and hits **"Add all slides"**, Figma inserts the title/cover slide **twice** — the row comes in at **145 slides**, with slides 1 and 2 both being the "Tabby Deck Template" cover. That pushes every other template one position right (`+1` colIdx), so the family table above (cover 3–9, TOC 11, …) silently points at the wrong slide.
+When the user creates a new Slides file from the Tabby template and hits **"Add all slides"**, Figma inserts the title/cover slide **twice** — the row comes in at **149 slides**, with slides 1 and 2 both being the "Tabby Deck Template" cover. That pushes every other template one position right (`+1` colIdx), so the family table above (cover 3–9, TOC 11, …) silently points at the wrong slide.
 
-**Delete one of the two duplicate covers first, so the row is exactly 144, then read the structure.** Never "just add +1" to the colIdx values — fix the file.
+**Delete one of the two duplicate covers first, so the row is exactly 148, then read the structure.** Never "just add +1" to the colIdx values — fix the file.
 
 ```js
 const page = figma.root.children[0];
@@ -188,7 +190,7 @@ const grid = page.children.find(c => c.type === 'SLIDE_GRID');
 const row = grid.children[0];
 
 let removed = null;
-if (row.children.length === 145) {
+if (row.children.length === 149) {
   const a = row.children[0], b = row.children[1];
   const sig = s => s.children.map(c => c.name).join('|') + '::' +
     s.findAll(n => n.type === 'TEXT').map(t => t.characters).join('|');
@@ -197,10 +199,10 @@ if (row.children.length === 145) {
     b.remove();                      // keep the first, drop the duplicate
   }
 }
-return { count: row.children.length, removed }; // count MUST be 144 before you continue
+return { count: row.children.length, removed }; // count MUST be 148 before you continue
 ```
 
-If the count is 145 but the first two slides do **not** match, stop and inspect — don't guess which to delete. If it's already 144, do nothing.
+If the count is 149 but the first two slides do **not** match, stop and inspect — don't guess which to delete. If it's already 148, do nothing. **A count of 144 or 145 means the file was made from the older template:** it has no `cards/steps`, and every colIdx from 65 up is 4 too high for it. Stop and ask the user for a new file made from the current template. Any other count means the template changed again, so stop and tell the user too.
 
 Sanity check after the delete: `row.children[3]` is the lime-green headline-only cover (`cover /1`) and `row.children[11]` is the "Table of content" template. If they aren't, the colIdx map is off and every later step will clone the wrong slide.
 
@@ -208,14 +210,14 @@ Sanity check after the delete: `row.children[3]` is the lime-green headline-only
 const page = figma.root.children[0];
 await figma.setCurrentPageAsync(page);
 const grid = page.children.find(c => c.type === 'SLIDE_GRID');
-const row = grid.children[0]; // templates: all 144 in one SLIDE_ROW — leave this intact
+const row = grid.children[0]; // templates: all 148 in one SLIDE_ROW — leave this intact
 
 // Create the deck's OWN row, appended below the templates row:
 const deckRow = figma.createSlideRow();
 deckRow.name = DECK_TITLE; // section label, e.g. "Marketing Solutions"
 ```
 
-**Build the deck in `deckRow`, never in the templates row.** `slide.clone()` inserts the copy adjacent to its original in the templates row (momentarily shifting later colIdx), but you immediately move it out with `deckRow.appendChild(clone)` — which restores the templates row to its original 144-slide order. So template node IDs **and** `row.children[colIdx]` stay stable for the entire build, and the templates survive for the next deck. Capturing the node IDs of the templates you need up front is still a good safety habit. If you must re-find a template mid-build, identify it by **structure** (child frames, typo sizes, image type). Tell deck slides from templates by footer title (deck slides carry the deck title; templates read "Presentation Title").
+**Build the deck in `deckRow`, never in the templates row.** `slide.clone()` inserts the copy adjacent to its original in the templates row (momentarily shifting later colIdx), but you immediately move it out with `deckRow.appendChild(clone)` — which restores the templates row to its original 148-slide order. So template node IDs **and** `row.children[colIdx]` stay stable for the entire build, and the templates survive for the next deck. Capturing the node IDs of the templates you need up front is still a good safety habit. If you must re-find a template mid-build, identify it by **structure** (child frames, typo sizes, image type). Tell deck slides from templates by footer title (deck slides carry the deck title; templates read "Presentation Title").
 
 ---
 
@@ -311,7 +313,7 @@ if (row) {
 
 This applies to **every fixed-height card family**, not just `cards/text` — `text+image/photo` /17 (304px cards) and `text/columns` /11–/12 (598px cards) fail it just as often. For those two the fix is not a different template but **hug → measure → pin** (`references/templates.md`), since the family is already right.
 
-If a `cards/text` card is under ~65% filled, **do not center the content — no Tabby template centers card text.** Step the titles up to `H3` and keep short items as one whole sentence (`references/templates.md` → "Text-only card rows: bold headlines first"). With bold titles the cards fill (a verified 4-step row measured 0.72–0.90). If one item is a number ("5 to 7 days"), make it the lime hero stat instead. Only when the text overflows at `H3` do you move to `cards/icon` or numbered step cards.
+If a `cards/text` card is under ~65% filled, **do not center the content — no Tabby template centers card text.** Step the titles up to `H3` and keep short items as one whole sentence (`references/templates.md` → "Text-only card rows: bold headlines first"). With bold titles the cards fill (a verified 4-step row measured 0.72–0.90). If one item is a number ("5 to 7 days"), make it the lime hero stat instead. Only when the text overflows at `H3` do you move to `cards/icon` or `cards/steps`.
 
 **Check A3 — Swap placeholder icons (run on cards/icon and text/process)**
 
@@ -444,7 +446,7 @@ Fix any clipped text, bleeding content, or misaligned elements before the next b
 
 **Step 5 — Separate the deck into its own section (after the first design pass)**
 
-Once your first pass of slides exists, make the separation explicit and verify it. Every slide you created must live in its own named section (SLIDE_ROW), clearly apart from the 144 templates — **none stranded in the templates row** (a real failure mode: slides cloned in place get left mixed into the templates row).
+Once your first pass of slides exists, make the separation explicit and verify it. Every slide you created must live in its own named section (SLIDE_ROW), clearly apart from the 148 templates — **none stranded in the templates row** (a real failure mode: slides cloned in place get left mixed into the templates row).
 
 ```js
 const grid = figma.currentPage.children.find(c => c.type === 'SLIDE_GRID');
@@ -452,12 +454,12 @@ const grid = figma.currentPage.children.find(c => c.type === 'SLIDE_GRID');
 let deckRow = grid.children.find(r => r.name === DECK_TITLE);
 if (!deckRow) { deckRow = figma.createSlideRow(); deckRow.name = DECK_TITLE; }
 for (const id of createdSlideIds) deckRow.appendChild(await figma.getNodeByIdAsync(id)); // also sets order (cover first, then sequential)
-// Sanity: the templates row should be back to exactly 144
+// Sanity: the templates row should be back to exactly 148
 const templatesRow = grid.children[0];
-return { deckCount: deckRow.children.length, templateCount: templatesRow.children.length }; // templateCount must be 144
+return { deckCount: deckRow.children.length, templateCount: templatesRow.children.length }; // templateCount must be 148
 ```
 
-**Hide the templates from the presentation.** Reviewers opening the file see 144 template slides
+**Hide the templates from the presentation.** Reviewers opening the file see 148 template slides
 alongside the real deck and can't tell which is which. Mark every template slide as skipped — this is
 exactly what "Hide slide" does in the Figma Slides UI:
 
@@ -470,11 +472,10 @@ templatesRow.name = 'Templates — hidden from presentation';                 //
 `isSkippedSlide` lives on **`SlideNode`, not `SlideRowNode`** — the row is an opaque node with no skip
 property, so you must set it per slide.
 
-**Most templates already ship skipped** (143 of 144 in a fresh template-picker file; expect the odd one to have
-drifted), so the loop is cheap and idempotent — run it anyway to normalise the stragglers. **The
-corollary matters more: because the source template is usually skipped, always explicitly un-skip your
-clones.** A deck whose slides inherited the flag presents zero slides and looks fine on the canvas, so
-nothing catches it until someone hits Present.
+**A fresh template-picker file ships with no slides skipped** (0 of 149, checked 2026-10-30; older files had
+nearly all skipped), so this loop is required, not a cleanup. Still explicitly un-skip your clones: if a
+template was skipped when you cloned it, the deck inherits the flag, presents zero slides and looks fine on the
+canvas, so nothing catches it until someone hits Present.
 
 **Side effect to plan around:** skipping renames every template slide to `'-'` (they leave the presentation
 numbering), so the `slide.name === String(colIdx + 1)` sanity check stops working on the templates row. Either
@@ -545,15 +546,16 @@ Deck is complete and ready to deliver when:
 - [ ] In any multi-paragraph card, the gap under the title is larger than the gap between paragraphs, and the paragraph gap exceeds the line height — `references/templates.md` → "Card body rhythm"
 - [ ] The **tallest** card in every row measures `topInset === botInset === 48` from rendered bounds (re-hug before re-pinning after any spacing change; a shorter card's big bottom inset is expected)
 - [ ] Cards in a row are equal height and their **rendered** bottoms sit on the 980 footer line (verify via `absoluteBoundingBox`, not `.y + .height` — see slides-api.md)
-- [ ] No `Set type: 'Bulleted'` typography left visible on any slide
+- [ ] Every `Set type: 'Bulleted'` instance is a real list with your own text, wrapping inside its card; no placeholder or stray bullets (`slides-api.md` → "`Bulleted` holds the whole list in one text field")
+- [ ] Ordered processes use `cards/steps`; its row alternates Step/arrow, ends on a Step, and chips are renumbered
 - [ ] `Components/Header` hidden on every content slide (Check A5); the cover's header/footer left exactly as its template ships them (one slot carries the logo, the other stays `Hide: 'Yes'`); no placeholder date on either
 - [ ] Text-only card rows use bold `H3` titles first; `cards/icon` / numbered step cards only when the text doesn't fit at `H3` (Check A2). No vertically-centered card text
 - [ ] Step sequences carry a `Number` chip in each card; no short sentence split into a bold fragment + a regular continuation
 - [ ] No text-only slide with a >300px empty band under the headline (Check A6)
 - [ ] Every number hidden in a sentence (duration, amount, %, count) was considered for a lime hero stat card
 - [ ] No placeholder icons left (Check A3) — every icon card uses a content-appropriate icon from `references/catalog/icons.md`, distinct within the slide
-- [ ] Templates row was 144 before the build began — the duplicated title slide from "Add all slides" was deleted in Step 3a
-- [ ] Deck built in its own named section (SLIDE_ROW); no created slide stranded in the templates row (templateCount === 144)
+- [ ] Templates row was 148 before the build began — the duplicated title slide from "Add all slides" was deleted in Step 3a
+- [ ] Deck built in its own named section (SLIDE_ROW); no created slide stranded in the templates row (templateCount === 148)
 - [ ] Every template slide is `isSkippedSlide = true` and every deck slide is `false` — presenting plays exactly the deck, in order (Step 5)
 - [ ] Templates kept intact while iterating; delete the templates row only on the user's explicit "the deck is done" (Step 6)
 - [ ] One headline size across all content slides (`H3`); larger sizes only on cover / agenda / dividers / closer — `references/templates.md` → "One headline size"

@@ -8,6 +8,6 @@
 
 | Variant | Description | colIdx |
 |---------|-------------|--------|
-| /17 | 2 card text sections, moderate body | 82 |
-| /18 | 2 bold card text sections, display headline | 83 |
-| /19 | 3 icon + text items, larger photo frame | 84 |
+| /17 | 2 card text sections, moderate body | 86 |
+| /18 | 2 bold card text sections, display headline | 87 |
+| /19 | 3 icon + text items, larger photo frame | 88 |

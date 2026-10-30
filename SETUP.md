@@ -120,7 +120,7 @@ this is self-serve — there is no access to request, and you should not tell th
 one.
 
 1. Ask the user to create a **new Figma Slides file**, choose **The Tabby Deck** in the template
-   picker, and hit **"Add all slides"**. That lands all ~144 template slides in their file.
+   picker, and hit **"Add all slides"**. That lands all ~148 template slides in their file.
 2. Ask them to paste the URL of that file. Pull the file key out of it (the long string after
    `/slides/`).
 3. Run a read-only `use_figma` call against **their** key (`skillNames: "figma-use-slides"`) that
@@ -128,7 +128,7 @@ one.
    the name** — `figma.root.name` reads as `"Document"` on a fresh Slides file regardless of what
    the user called it, and that is not a fault.
 
-   - **144 or 145 slides** → everything works. **145 is normal and not a problem** — the template
+   - **148 or 149 slides** → everything works. **149 is normal and not a problem** — the template
      inserts the cover twice, and the skill deletes the duplicate at the start of a build. Leave it
      alone here.
    - **A handful of slides, or no `SLIDE_GRID`** → they created a blank Slides file, or skipped
@@ -160,5 +160,5 @@ Tabby"*, and the skill takes it from there.
 | "Invalid state parameter" in the browser | Figma OAuth flow fails on this setup | Use the token fallback in Step 2 — retrying OAuth won't help |
 | Writes fail partway with a permission error | Read-only Figma token | Regenerate the token with File content **write** and update `settings.json` |
 | Figma opens but the file has almost no slides | Blank Slides file — the template was never applied | New Slides file → template picker → **The Tabby Deck** → **Add all slides** |
-| The file has 145 slides, not 144 | The template inserts the cover twice | Expected. The skill deletes the duplicate when a build starts — don't fix it by hand |
+| The file has 149 slides, not 148 | The template inserts the cover twice | Expected. The skill deletes the duplicate when a build starts — don't fix it by hand |
 | Every asset imports as an empty frame | Illustrations/Screens libraries not reachable | Import one component by key from each library (Illustrations `eUc6thWRD84hjs1W5cXEhe`, Screens `5p9uRBAKrhRT2bICES69d2`) and delete it. Note `get_libraries`/`search_design_system` are Design-file only and reject Slides files. If the imports fail, ask Kirill about org library access |

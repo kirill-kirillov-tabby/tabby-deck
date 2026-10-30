@@ -18,7 +18,7 @@ Cross-library imports work (some keys below are published from the design-system
 **Discover what's available in a given file** by harvesting every icon instance across the template slides (their main-component keys are importable):
 
 ```js
-const templates = figma.currentPage.children.find(c=>c.type==='SLIDE_GRID').children[0].children.slice(0,144);
+const templates = figma.currentPage.children.find(c=>c.type==='SLIDE_GRID').children[0].children.slice(0,148);
 const map = {};
 for (const s of templates)
   for (const inst of s.findAll(n=>n.type==='INSTANCE' && /^Icons \/ 24 x 24/.test(n.name))) {
