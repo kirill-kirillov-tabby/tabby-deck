@@ -26,7 +26,7 @@ the things it can't do itself. The rest of this README is the same thing by hand
 You need the contents of this repo to end up in a folder called `tabby-deck` inside
 `~/.claude/skills/`.
 
-**If you use git** — one command:
+**Recommended — git** (lets the skill update itself, see *Updating*):
 
 ```bash
 git clone https://github.com/kirill-kirillov-tabby/tabby-deck.git ~/.claude/skills/tabby-deck
@@ -42,13 +42,28 @@ and check it's loaded by typing `/` — you should see `tabby-deck` in the list.
 
 ## Updating
 
-When Kirill says a new version is out:
+**Automatic (recommended).** Add this to `~/.claude/settings.json` (merge it with what's already
+there — don't replace the file). Every time Claude Code starts, it quietly pulls the latest version:
 
-```bash
-cd ~/.claude/skills/tabby-deck && git pull
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          { "type": "command", "command": "git -C ~/.claude/skills/tabby-deck pull --ff-only --quiet >/dev/null 2>&1 || true" }
+        ]
+      }
+    ]
+  }
+}
 ```
 
-Or re-download the ZIP and replace the folder. Restart Claude Code afterwards.
+This needs the git install above (a ZIP copy can't update itself). If you're offline or have
+edited the skill yourself, the pull is skipped silently and nothing breaks.
+
+**Manual.** `cd ~/.claude/skills/tabby-deck && git pull`, then restart Claude Code.
 
 ---
 

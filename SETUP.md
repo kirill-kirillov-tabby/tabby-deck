@@ -48,6 +48,29 @@ The skill only loads from one location: `~/.claude/skills/tabby-deck/`.
 `workflows/`. If `references/catalog/` is missing, the ZIP is incomplete — stop and tell the user
 to get a fresh copy.
 
+## Step 0b — Turn on automatic updates
+
+Only if `~/.claude/skills/tabby-deck` is a git clone (`git -C ~/.claude/skills/tabby-deck status`
+works). If it came from a ZIP, offer to replace it with a clone first — the repo is public, so
+`git clone https://github.com/kirill-kirillov-tabby/tabby-deck.git ~/.claude/skills/tabby-deck`
+needs no sign-in (ask before replacing an existing folder).
+
+Add a `SessionStart` hook to `~/.claude/settings.json`. **Merge** into the existing file — keep
+every key and any hooks already there:
+
+```json
+"hooks": {
+  "SessionStart": [
+    { "matcher": "startup",
+      "hooks": [ { "type": "command", "command": "git -C ~/.claude/skills/tabby-deck pull --ff-only --quiet >/dev/null 2>&1 || true" } ] }
+  ]
+}
+```
+
+**Verify:** the file is still valid JSON (`python3 -m json.tool ~/.claude/settings.json`), and the
+command runs cleanly by hand. Tell the user: from now on the skill updates itself each time Claude
+Code starts.
+
 ## Step 1 — Install the official Figma plugin
 
 This skill drives Figma through Figma's own MCP server and its `figma-use-slides` guidance, both of
